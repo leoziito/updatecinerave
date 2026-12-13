@@ -1,0 +1,3677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cinex • Painel ADM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #06050a;
+      --bg-surface: #0e0c17;
+      --bg-surface-elevated: #151223;
+      --bg-input: #120f1e;
+      --neon-purple: #7c22e8;
+      --neon-violet: #a855f7;
+      --neon-glow: rgba(139, 44, 245, 0.38);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-accent: rgba(168, 85, 247, 0.28);
+      --text-active: #ffffff;
+      --text-secondary: #a8a2bf;
+      --text-muted: #5c5770;
+      --danger: #ef4444;
+      --header-height: 74px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-active);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeSpeed;
+    }
+
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-height);
+      background: linear-gradient(180deg, rgba(6, 5, 10, 0.96) 0%, rgba(6, 5, 10, 0.84) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      z-index: 100;
+      padding: 0 1rem;
+    }
+
+    .header-logo {
+      height: 42px;
+      width: auto;
+      max-width: 210px;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 0 16px rgba(139, 92, 246, 0.42));
+      transition: transform 0.2s ease;
+    }
+
+    .header-logo:active {
+      transform: scale(0.95);
+    }
+
+    .adm-header-badge {
+      padding: 0.24rem 0.62rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(124, 34, 232, 0.35), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      color: #f3e8ff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .app-main {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      width: 100%;
+      height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      background-color: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-main::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .app-main::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.28);
+      border-radius: 9999px;
+    }
+
+    .profile-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: calc(100% - 3.5rem);
+      margin: auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-container.top-aligned {
+      margin: 0 auto;
+      justify-content: flex-start;
+      padding-top: 1.15rem;
+    }
+
+    .auth-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .auth-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-active);
+      text-align: center;
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .auth-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-top: -0.55rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 50px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 13px;
+      padding: 0 1rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .auth-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .auth-input:focus {
+      border-color: var(--neon-violet);
+      background-color: var(--bg-surface-elevated);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.2);
+    }
+
+    .auth-input.has-toggle {
+      padding-right: 3rem;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 0.4rem;
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .toggle-password-btn:hover,
+    .toggle-password-btn:active {
+      color: var(--neon-violet);
+      background-color: rgba(168, 85, 247, 0.1);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--neon-purple) 0%, var(--neon-violet) 100%);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(139, 44, 245, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+      margin-top: 0.35rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 26px rgba(139, 44, 245, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 47px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 13px;
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 6px 18px rgba(139, 44, 245, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .auth-feedback {
+      font-size: 0.82rem;
+      color: #f87171;
+      text-align: center;
+      min-height: 1.1rem;
+    }
+
+    .logged-profile {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.78rem;
+    }
+
+    .avatar-bubble {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(168, 85, 247, 0.24), var(--bg-surface) 75%);
+      border: 2px solid var(--neon-violet);
+      box-shadow: 0 0 28px rgba(139, 44, 245, 0.38), inset 0 0 14px rgba(168, 85, 247, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.5rem;
+      margin-bottom: 0.35rem;
+      user-select: none;
+    }
+
+    .avatar-bubble span {
+      font-size: 0.72rem;
+      color: #e9d5ff;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .profile-name {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-active);
+      text-align: center;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .profile-uid-btn {
+      background-color: rgba(168, 85, 247, 0.09);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 9px;
+      padding: 0.38rem 0.82rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .profile-uid-btn:hover {
+      color: var(--text-active);
+      border-color: rgba(168, 85, 247, 0.48);
+    }
+
+    .profile-uid-btn:active {
+      transform: scale(0.97);
+    }
+
+    .profile-uid-btn.copied {
+      color: #e9d5ff;
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.24);
+    }
+
+    .admin-actions-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.45rem;
+    }
+
+    .btn-publish-main {
+      width: 100%;
+      max-width: 280px;
+      height: 46px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(135deg, var(--neon-purple) 0%, var(--neon-violet) 100%);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(139, 44, 245, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-publish-main:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 24px rgba(139, 44, 245, 0.55);
+    }
+
+    .btn-publish-main:active {
+      transform: scale(0.97);
+    }
+
+    .btn-edit-contents-main {
+      width: 100%;
+      max-width: 280px;
+      height: 45px;
+      border-radius: 13px;
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-edit-contents-main:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 6px 18px rgba(139, 44, 245, 0.24);
+    }
+
+    .btn-edit-contents-main:active {
+      transform: scale(0.97);
+    }
+
+    .publish-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .publish-panel-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .publish-panel-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-active);
+      letter-spacing: -0.01em;
+    }
+
+    .btn-publish-back {
+      background: rgba(21, 18, 35, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 10px;
+      padding: 0.42rem 0.82rem;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-publish-back:hover {
+      color: var(--text-active);
+      border-color: var(--neon-violet);
+      background-color: rgba(139, 44, 245, 0.16);
+    }
+
+    .btn-publish-back:active {
+      transform: scale(0.96);
+    }
+
+    .publish-option-btn {
+      width: 100%;
+      height: 50px;
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 13px;
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .publish-option-btn:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 6px 18px rgba(139, 44, 245, 0.22);
+    }
+
+    .publish-option-btn:active {
+      transform: scale(0.98);
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      width: 19px;
+      height: 19px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.2s ease, filter 0.2s ease;
+    }
+
+    .search-box:focus-within .search-icon {
+      color: var(--neon-violet);
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.65));
+    }
+
+    .catalog-search-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 14px;
+      padding: 0 2.85rem 0 2.85rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .catalog-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .catalog-search-input:focus {
+      border-color: var(--neon-violet);
+      background-color: var(--bg-surface-elevated);
+      box-shadow: 0 0 0 3px rgba(139, 44, 245, 0.2);
+    }
+
+    .tmdb-results-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .tmdb-result-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.78rem;
+      padding: 0.58rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .tmdb-result-card:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 6px 18px rgba(139, 44, 245, 0.2);
+    }
+
+    .tmdb-result-card:active {
+      transform: scale(0.985);
+    }
+
+    .tmdb-result-poster {
+      width: 48px;
+      height: 72px;
+      border-radius: 9px;
+      object-fit: cover;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .tmdb-result-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .tmdb-result-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-active);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tmdb-result-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .tmdb-status-msg {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 0.75rem 0.25rem;
+    }
+
+    .selected-media-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.65rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+
+    .selected-media-poster {
+      width: 52px;
+      height: 78px;
+      border-radius: 9px;
+      object-fit: cover;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .selected-media-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .selected-media-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-active);
+    }
+
+    .selected-media-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .links-builder-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .link-box-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      padding: 0.62rem;
+      border-radius: 13px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.16);
+    }
+
+    .link-box-header-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .link-box-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .subtitled-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #d8b4fe;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .subtitled-check-label input[type="checkbox"] {
+      accent-color: var(--neon-violet);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .link-box-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .link-box-input {
+      flex: 1;
+      height: 45px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 11px;
+      padding: 0 0.85rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .link-box-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .link-box-input:focus {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 0 2px rgba(139, 44, 245, 0.2);
+    }
+
+    .link-box-input.invalid {
+      border-color: var(--danger);
+    }
+
+    .btn-remove-link-box {
+      width: 40px;
+      height: 45px;
+      border-radius: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      background-color: rgba(239, 68, 68, 0.08);
+      color: #fca5a5;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-remove-link-box:hover {
+      background-color: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-add-link-box {
+      width: 100%;
+      height: 43px;
+      border-radius: 12px;
+      border: 1px dashed rgba(168, 85, 247, 0.48);
+      background-color: rgba(139, 44, 245, 0.07);
+      color: #e9d5ff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-add-link-box:hover {
+      background-color: rgba(139, 44, 245, 0.14);
+      border-color: var(--neon-violet);
+    }
+
+    .extra-source-buttons-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-add-extra-source {
+      flex: 1;
+      min-width: 96px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px dashed rgba(168, 85, 247, 0.44);
+      background-color: rgba(139, 44, 245, 0.07);
+      color: #e9d5ff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 0.55rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-add-extra-source:hover {
+      background-color: rgba(139, 44, 245, 0.15);
+      border-color: var(--neon-violet);
+    }
+
+    .single-season-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding-top: 0.15rem;
+      flex-wrap: wrap;
+    }
+
+    .single-season-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .single-season-num-input {
+      width: 54px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      background-color: var(--bg-input);
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+
+    .publish-mode-row {
+      width: 100%;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .mode-switch-btn {
+      flex: 1;
+      height: 41px;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mode-switch-btn.active {
+      border-color: var(--neon-violet);
+      background: linear-gradient(135deg, rgba(124, 34, 232, 0.28), rgba(168, 85, 247, 0.18));
+      color: var(--text-active);
+      box-shadow: 0 2px 12px rgba(139, 44, 245, 0.2);
+    }
+
+    .seasons-builder-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .season-card {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .season-card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .season-card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e9d5ff;
+    }
+
+    .btn-remove-season {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 8px;
+      padding: 0.26rem 0.62rem;
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .season-episodes-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .auto-gen-panel {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(21, 18, 35, 0.95) 0%, rgba(14, 12, 23, 0.98) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .auto-gen-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .auto-gen-num-input {
+      width: 86px;
+      height: 43px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 11px;
+      padding: 0 0.65rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .auto-gen-num-input:focus {
+      border-color: var(--neon-violet);
+    }
+
+    .btn-auto-gen-action {
+      flex: 1;
+      height: 43px;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      background: linear-gradient(135deg, rgba(124, 34, 232, 0.32), rgba(168, 85, 247, 0.2));
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 0.75rem;
+      transition: border-color 0.2s ease, filter 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-auto-gen-action:hover {
+      border-color: var(--neon-violet);
+      filter: brightness(1.08);
+    }
+
+    .btn-auto-gen-action:active {
+      transform: scale(0.97);
+    }
+
+    .season-auto-ep-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.6rem;
+      border-radius: 11px;
+      background-color: rgba(139, 44, 245, 0.08);
+      border: 1px dashed rgba(168, 85, 247, 0.32);
+    }
+
+    .season-auto-ep-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .season-base-url-input {
+      width: 100%;
+      height: 39px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 9px;
+      padding: 0 0.72rem;
+      color: var(--text-active);
+      font-family: inherit;
+      font-size: 0.81rem;
+      outline: none;
+    }
+
+    .season-base-url-input:focus {
+      border-color: var(--neon-violet);
+    }
+
+    .manage-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.48rem;
+    }
+
+    @media (min-width: 640px) {
+      .manage-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.55rem;
+      }
+    }
+
+    .manage-card {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(168, 85, 247, 0.18);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      content-visibility: auto;
+      contain-intrinsic-size: 110px 180px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .manage-card:hover {
+      border-color: rgba(168, 85, 247, 0.42);
+    }
+
+    .manage-poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: var(--bg-input);
+    }
+
+    .manage-poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .manage-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.3rem;
+      background-color: var(--bg-surface);
+    }
+
+    .btn-manage-edit {
+      width: 100%;
+      height: 25px;
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      border-radius: 6px;
+      background-color: rgba(139, 44, 245, 0.14);
+      color: #f3e8ff;
+      font-family: inherit;
+      font-size: 0.67rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-manage-delete {
+      width: 100%;
+      height: 25px;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      border-radius: 6px;
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.67rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reports-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .report-item-card {
+      width: 100%;
+      padding: 0.88rem;
+      border-radius: 15px;
+      background: linear-gradient(180deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+    }
+
+    .report-item-top {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+    }
+
+    .report-item-poster {
+      width: 44px;
+      height: 66px;
+      border-radius: 8px;
+      object-fit: cover;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .report-item-head {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .report-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-active);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .report-reason-badge {
+      align-self: flex-start;
+      padding: 0.22rem 0.56rem;
+      border-radius: 7px;
+      background-color: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      color: #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .report-sender-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .report-msg-box {
+      padding: 0.6rem 0.76rem;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.81rem;
+      color: var(--text-active);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .report-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-report-action {
+      flex: 1;
+      min-width: 92px;
+      height: 36px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-report-edit-content {
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      background-color: rgba(139, 44, 245, 0.16);
+      color: #f3e8ff;
+    }
+
+    .btn-report-del-content {
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      background-color: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .btn-report-del-report {
+      border: 1px solid rgba(239, 68, 68, 0.36);
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .btn-logout {
+      margin-top: 0.9rem;
+      padding: 0.78rem 1.85rem;
+      border-radius: 13px;
+      border: 1px solid rgba(239, 68, 68, 0.36);
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn-logout:hover {
+      background-color: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .btn-logout:active {
+      transform: scale(0.97);
+    }
+
+    .logout-confirm-box {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      border-radius: 15px;
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .logout-confirm-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-active);
+      text-align: center;
+    }
+
+    .logout-confirm-actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn-confirm-yes {
+      flex: 1;
+      height: 41px;
+      border: none;
+      border-radius: 11px;
+      background-color: var(--danger);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm-no {
+      flex: 1;
+      height: 41px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .grid-load-sentinel {
+      width: 100%;
+      height: 24px;
+      grid-column: 1 / -1;
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .profile-footer {
+      margin-top: auto;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <img
+      id="header-logo-btn"
+      src="https://i.ibb.co/5gp2gkYs/IMG-8682.png"
+      alt="Cinex"
+      class="header-logo"
+      onerror="this.style.display='none'"
+    >
+    <span class="adm-header-badge">ADM</span>
+  </header>
+
+  <main class="app-main">
+    <div id="profile-container" class="profile-container">
+      <form id="view-login" class="auth-box" novalidate>
+        <h2 class="auth-title">Acesso Administrador</h2>
+        <p class="auth-subtitle">Entre com a conta autorizada para gerenciar o Cinex</p>
+
+        <div class="input-group">
+          <input type="email" id="login-email" class="auth-input" placeholder="E-mail do administrador" autocomplete="email" required>
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="login-password" class="auth-input has-toggle" placeholder="Senha" autocomplete="current-password" required>
+          <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Mostrar ou ocultar senha">
+            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p id="login-error" class="auth-feedback"></p>
+
+        <button type="submit" id="btn-login-submit" class="btn-primary">Entrar no Painel ADM</button>
+      </form>
+
+      <div id="view-logged" class="logged-profile hidden">
+        <div class="avatar-bubble" aria-label="Administrador">
+          <span>ADMIN</span>
+        </div>
+
+        <h2 id="profile-display-name" class="profile-name">Administrador</h2>
+        <button type="button" id="profile-uid-btn" class="profile-uid-btn" title="Toque para copiar o UID"></button>
+
+        <div id="admin-actions-wrap" class="admin-actions-wrap">
+          <button type="button" id="btn-open-publish" class="btn-publish-main">Publicar conteúdo</button>
+          <button type="button" id="btn-open-manage" class="btn-edit-contents-main">Editar conteúdos</button>
+          <button type="button" id="btn-open-channels-admin" class="btn-edit-contents-main">Gerenciar canais de TV</button>
+          <button type="button" id="btn-open-reports" class="btn-edit-contents-main">Ver reportados</button>
+        </div>
+
+        <button type="button" id="btn-logout-ask" class="btn-logout">Sair da conta</button>
+
+        <div id="logout-confirm-box" class="logout-confirm-box hidden">
+          <p class="logout-confirm-text">Tem certeza que deseja sair?</p>
+          <div class="logout-confirm-actions">
+            <button type="button" id="btn-logout-confirm" class="btn-confirm-yes">Sim, sair</button>
+            <button type="button" id="btn-logout-cancel" class="btn-confirm-no">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-publish-category" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 class="publish-panel-title">Publicar</h2>
+          <button type="button" id="btn-pub-cat-back" class="btn-publish-back">Voltar</button>
+        </div>
+        <button type="button" class="publish-option-btn" data-category="Publicar Drive">Publicar Drive</button>
+        <button type="button" class="publish-option-btn" data-category="Publicar Telegram">Publicar Telegram</button>
+        <button type="button" class="publish-option-btn" data-category="Publicar outro tipo de link">Publicar outro tipo de link</button>
+        <button type="button" class="publish-option-btn" data-category="Publicação automatizada">Publicação automatizada</button>
+      </div>
+
+      <div id="view-publish-search" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 id="publish-search-heading" class="publish-panel-title">Buscar no TMDB</h2>
+          <button type="button" id="btn-pub-search-back" class="btn-publish-back">Voltar</button>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="tmdb-search-input"
+            class="catalog-search-input"
+            placeholder="Nome do filme ou série..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+
+        <p id="tmdb-search-status" class="tmdb-status-msg hidden"></p>
+        <div id="tmdb-results-list" class="tmdb-results-list"></div>
+      </div>
+
+      <div id="view-publish-links" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 id="publish-links-heading" class="publish-panel-title">Adicionar links</h2>
+          <button type="button" id="btn-pub-links-back" class="btn-publish-back">Voltar</button>
+        </div>
+
+        <div id="selected-media-card" class="selected-media-card"></div>
+
+        <div id="edit-category-selector" class="publish-mode-row hidden">
+          <button type="button" class="mode-switch-btn" data-edit-cat="Publicar Drive">Drive</button>
+          <button type="button" class="mode-switch-btn" data-edit-cat="Publicar Telegram">Telegram</button>
+          <button type="button" class="mode-switch-btn" data-edit-cat="Publicar outro tipo de link">Outro link</button>
+        </div>
+
+        <div style="width:100%; display:flex; justify-content:flex-start; padding: 0.15rem 0.25rem;">
+          <label class="subtitled-check-label">
+            <input type="checkbox" id="publish-hdcam-checkbox">
+            <span>Marcar como HDCAM (qualidade ainda é de cinema)</span>
+          </label>
+        </div>
+
+        <div id="tv-publish-mode-row" class="publish-mode-row hidden">
+          <button type="button" id="btn-mode-individual" class="mode-switch-btn active">Caixinhas individuais</button>
+          <button type="button" id="btn-mode-seasons" class="mode-switch-btn">Por temporadas</button>
+          <button type="button" id="btn-mode-automated" class="mode-switch-btn">Automatizada</button>
+        </div>
+
+        <div id="automated-base-panel" class="auto-gen-panel hidden">
+          <span class="link-box-label">Link base (ex: .../1x1.mp4)</span>
+          <input
+            type="url"
+            id="auto-base-url-input"
+            class="link-box-input"
+            placeholder="http://servidor.com/.../1x1.mp4"
+          >
+          <div style="display:flex; align-items:center; gap: 1rem; padding: 0.1rem 0.15rem;">
+            <label class="subtitled-check-label">
+              <input type="checkbox" id="auto-default-player" checked>
+              <span>Marcar Player</span>
+            </label>
+            <label class="subtitled-check-label">
+              <input type="checkbox" id="auto-default-subtitled">
+              <span>Marcar Legendado</span>
+            </label>
+          </div>
+          <div class="auto-gen-row">
+            <input
+              type="number"
+              id="auto-seasons-count-input"
+              class="auto-gen-num-input"
+              min="1"
+              max="50"
+              value="1"
+              aria-label="Quantidade de temporadas"
+            >
+            <button type="button" id="btn-auto-generate-seasons" class="btn-auto-gen-action">Gerar temporadas</button>
+          </div>
+        </div>
+
+        <div id="individual-links-section" class="publish-panel">
+          <div id="links-builder-list" class="links-builder-list"></div>
+          <button type="button" id="btn-add-link-box" class="btn-add-link-box">+ Adicionar mais uma caixinha de link</button>
+          <div class="extra-source-buttons-row">
+            <button type="button" class="btn-add-extra-source" data-extra-source="Publicar Drive">+ Drive</button>
+            <button type="button" class="btn-add-extra-source" data-extra-source="Publicar Telegram">+ Telegram</button>
+            <button type="button" class="btn-add-extra-source" data-extra-source="Publicar outro tipo de link">+ Outro link</button>
+          </div>
+        </div>
+
+        <div id="seasons-links-section" class="publish-panel hidden">
+          <div id="seasons-builder-list" class="seasons-builder-list"></div>
+          <button type="button" id="btn-add-season" class="btn-add-link-box">+ Adicionar temporada</button>
+        </div>
+
+        <p id="publish-links-feedback" class="auth-feedback"></p>
+
+        <div id="publish-confirm-box" class="logout-confirm-box hidden">
+          <p id="publish-confirm-text" class="logout-confirm-text">Confirmar publicação no Cinex?</p>
+          <div class="logout-confirm-actions">
+            <button type="button" id="btn-publish-confirm-yes" class="btn-primary" style="margin-top:0; height:40px;">Confirmar</button>
+            <button type="button" id="btn-publish-confirm-no" class="btn-confirm-no">Cancelar</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-publish-submit" class="btn-primary">Publicar</button>
+      </div>
+
+      <div id="view-manage-contents" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 class="publish-panel-title">Editar conteúdos</h2>
+          <button type="button" id="btn-manage-back" class="btn-publish-back">Voltar</button>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="manage-search-input"
+            class="catalog-search-input"
+            placeholder="Buscar conteúdo publicado..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+
+        <div id="manage-action-confirm-box" class="logout-confirm-box hidden">
+          <p id="manage-action-confirm-text" class="logout-confirm-text">Deseja continuar?</p>
+          <div class="logout-confirm-actions">
+            <button type="button" id="btn-manage-confirm-yes" class="btn-confirm-yes">Sim</button>
+            <button type="button" id="btn-manage-confirm-no" class="btn-confirm-no">Cancelar</button>
+          </div>
+        </div>
+
+        <p id="manage-contents-status" class="tmdb-status-msg hidden"></p>
+        <div id="manage-contents-grid" class="manage-grid"></div>
+      </div>
+
+      <div id="view-manage-channels" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 class="publish-panel-title">Canais de TV</h2>
+          <button type="button" id="btn-channels-admin-back" class="btn-publish-back">Voltar</button>
+        </div>
+
+        <form id="channel-admin-form" class="auth-box" style="gap: 0.7rem;" novalidate>
+          <div class="input-group">
+            <input type="text" id="channel-admin-name" class="auth-input" placeholder="Nome do canal (ex: Globo, ESPN...)" required>
+          </div>
+
+          <div class="input-group">
+            <input type="url" id="channel-admin-url" class="auth-input" placeholder="Link do canal (.m3u8 ou link de redirecionamento)" required>
+          </div>
+
+          <div style="width:100%; display:flex; justify-content:flex-start; padding: 0.1rem 0.25rem;">
+            <label class="subtitled-check-label">
+              <input type="checkbox" id="channel-admin-redirect">
+              <span>Redirecionamento (ao clicar abre o link direto fora do player)</span>
+            </label>
+          </div>
+
+          <p id="channel-admin-feedback" class="auth-feedback"></p>
+
+          <div style="display:flex; gap: 0.55rem; width: 100%;">
+            <button type="submit" id="btn-channel-admin-save" class="btn-primary" style="margin-top:0;">Adicionar canal</button>
+            <button type="button" id="btn-channel-admin-cancel-edit" class="btn-secondary hidden" style="max-width: 120px;">Cancelar</button>
+          </div>
+        </form>
+
+        <div id="channel-confirm-box" class="logout-confirm-box hidden">
+          <p id="channel-confirm-text" class="logout-confirm-text">Confirmar ação no canal?</p>
+          <div class="logout-confirm-actions">
+            <button type="button" id="btn-channel-confirm-yes" class="btn-primary" style="margin-top:0; height:40px;">Confirmar</button>
+            <button type="button" id="btn-channel-confirm-no" class="btn-confirm-no">Cancelar</button>
+          </div>
+        </div>
+
+        <p id="channels-admin-status" class="tmdb-status-msg hidden"></p>
+        <div id="channels-admin-list" class="reports-list"></div>
+      </div>
+
+      <div id="view-reports" class="publish-panel hidden">
+        <div class="publish-panel-header">
+          <h2 class="publish-panel-title">Reportados</h2>
+          <button type="button" id="btn-reports-back" class="btn-publish-back">Voltar</button>
+        </div>
+
+        <div id="reports-confirm-box" class="logout-confirm-box hidden">
+          <p id="reports-confirm-text" class="logout-confirm-text">Deseja continuar?</p>
+          <div class="logout-confirm-actions">
+            <button type="button" id="btn-reports-confirm-yes" class="btn-confirm-yes">Sim</button>
+            <button type="button" id="btn-reports-confirm-no" class="btn-confirm-no">Cancelar</button>
+          </div>
+        </div>
+
+        <p id="reports-status-msg" class="tmdb-status-msg hidden"></p>
+        <div id="reports-list" class="reports-list"></div>
+      </div>
+    </div>
+
+    <footer class="profile-footer">ADM v42</footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    (() => {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAo_Fz-kmD8I9fNHs_XplPpKk2-g0iL8is",
+        authDomain: "cinex-13c21.firebaseapp.com",
+        projectId: "cinex-13c21",
+        storageBucket: "cinex-13c21.firebasestorage.app",
+        messagingSenderId: "166377657630",
+        appId: "1:166377657630:web:4f902fdab272d8c1fca50f"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const ADMIN_UID = "lhoLb09qVwTnOUksyOdAxmglBfm1";
+      const TMDB_READ_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkMGY3ZTJjNDE0YjFlZmZmN2IwMDBhZTliNjgxZWQxYiIsIm5iZiI6MTc0OTMzNDk4Mi42MTUsInN1YiI6IjY4NDRiYmM2MWQ2YzRhNDc0ZWJiMmI3ZiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.RsV2Jfs-ud1Pw3PLx6DG2EjCmX00lp284qyXPL8_aGg";
+
+      const activeBatchObservers = new WeakMap();
+
+      function renderProgressiveGrid(containerEl, itemsList, cardFactory, emptyHtml = '') {
+        if (!containerEl) return;
+
+        const prevObs = activeBatchObservers.get(containerEl);
+        if (prevObs) {
+          prevObs.disconnect();
+          activeBatchObservers.delete(containerEl);
+        }
+
+        containerEl.innerHTML = '';
+
+        if (!Array.isArray(itemsList) || itemsList.length === 0) {
+          if (emptyHtml) containerEl.innerHTML = emptyHtml;
+          return;
+        }
+
+        let cursor = 0;
+
+        function appendNextChunk(limit) {
+          if (cursor >= itemsList.length) return;
+          const end = Math.min(cursor + limit, itemsList.length);
+          const frag = document.createDocumentFragment();
+          for (let i = cursor; i < end; i++) {
+            frag.appendChild(cardFactory(itemsList[i]));
+          }
+          cursor = end;
+          containerEl.appendChild(frag);
+        }
+
+        appendNextChunk(36);
+
+        if (cursor < itemsList.length && 'IntersectionObserver' in window) {
+          const sentinel = document.createElement('div');
+          sentinel.className = 'grid-load-sentinel';
+          containerEl.appendChild(sentinel);
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((e) => e.isIntersecting)) return;
+              sentinel.remove();
+              appendNextChunk(36);
+              if (cursor < itemsList.length) {
+                containerEl.appendChild(sentinel);
+              } else {
+                observer.disconnect();
+                activeBatchObservers.delete(containerEl);
+              }
+            },
+            { rootMargin: '420px 0px' }
+          );
+
+          observer.observe(sentinel);
+          activeBatchObservers.set(containerEl, observer);
+        } else if (cursor < itemsList.length) {
+          appendNextChunk(itemsList.length - cursor);
+        }
+      }
+
+      let currentAuthMode = 'login';
+      let catalogItems = [];
+      let reportedItems = [];
+      let liveChannelsItems = [];
+      let reportsUnsubscribe = null;
+      let isRestoringHistory = false;
+
+      const profileContainer = document.getElementById('profile-container');
+      const viewLogin = document.getElementById('view-login');
+      const viewLogged = document.getElementById('view-logged');
+      const viewPublishCategory = document.getElementById('view-publish-category');
+      const viewPublishSearch = document.getElementById('view-publish-search');
+      const viewPublishLinks = document.getElementById('view-publish-links');
+      const viewManageContents = document.getElementById('view-manage-contents');
+      const viewManageChannels = document.getElementById('view-manage-channels');
+      const viewReports = document.getElementById('view-reports');
+
+      const loginError = document.getElementById('login-error');
+      const profileDisplayName = document.getElementById('profile-display-name');
+      const profileUidBtn = document.getElementById('profile-uid-btn');
+      const logoutConfirmBox = document.getElementById('logout-confirm-box');
+      const btnOpenReports = document.getElementById('btn-open-reports');
+
+      const publishSearchHeading = document.getElementById('publish-search-heading');
+      const tmdbSearchInput = document.getElementById('tmdb-search-input');
+      const tmdbSearchStatus = document.getElementById('tmdb-search-status');
+      const tmdbResultsList = document.getElementById('tmdb-results-list');
+
+      const publishLinksHeading = document.getElementById('publish-links-heading');
+      const selectedMediaCard = document.getElementById('selected-media-card');
+      const editCategorySelector = document.getElementById('edit-category-selector');
+      const publishHdcamCheckbox = document.getElementById('publish-hdcam-checkbox');
+      const tvPublishModeRow = document.getElementById('tv-publish-mode-row');
+      const btnModeIndividual = document.getElementById('btn-mode-individual');
+      const btnModeSeasons = document.getElementById('btn-mode-seasons');
+      const btnModeAutomated = document.getElementById('btn-mode-automated');
+      const automatedBasePanel = document.getElementById('automated-base-panel');
+      const autoBaseUrlInput = document.getElementById('auto-base-url-input');
+      const autoDefaultPlayer = document.getElementById('auto-default-player');
+      const autoDefaultSubtitled = document.getElementById('auto-default-subtitled');
+      const autoSeasonsCountInput = document.getElementById('auto-seasons-count-input');
+      const btnAutoGenerateSeasons = document.getElementById('btn-auto-generate-seasons');
+      const individualLinksSection = document.getElementById('individual-links-section');
+      const seasonsLinksSection = document.getElementById('seasons-links-section');
+      const linksBuilderList = document.getElementById('links-builder-list');
+      const seasonsBuilderList = document.getElementById('seasons-builder-list');
+      const publishLinksFeedback = document.getElementById('publish-links-feedback');
+      const publishConfirmBox = document.getElementById('publish-confirm-box');
+      const publishConfirmText = document.getElementById('publish-confirm-text');
+      const btnPublishSubmit = document.getElementById('btn-publish-submit');
+
+      const manageSearchInput = document.getElementById('manage-search-input');
+      const manageContentsGrid = document.getElementById('manage-contents-grid');
+      const manageContentsStatus = document.getElementById('manage-contents-status');
+      const manageActionConfirmBox = document.getElementById('manage-action-confirm-box');
+      const manageActionConfirmText = document.getElementById('manage-action-confirm-text');
+      const btnManageConfirmYes = document.getElementById('btn-manage-confirm-yes');
+      const btnManageConfirmNo = document.getElementById('btn-manage-confirm-no');
+
+      const channelAdminForm = document.getElementById('channel-admin-form');
+      const channelAdminName = document.getElementById('channel-admin-name');
+      const channelAdminUrl = document.getElementById('channel-admin-url');
+      const channelAdminRedirect = document.getElementById('channel-admin-redirect');
+      const channelAdminFeedback = document.getElementById('channel-admin-feedback');
+      const btnChannelAdminSave = document.getElementById('btn-channel-admin-save');
+      const btnChannelAdminCancelEdit = document.getElementById('btn-channel-admin-cancel-edit');
+      const channelConfirmBox = document.getElementById('channel-confirm-box');
+      const channelConfirmText = document.getElementById('channel-confirm-text');
+      const btnChannelConfirmYes = document.getElementById('btn-channel-confirm-yes');
+      const btnChannelConfirmNo = document.getElementById('btn-channel-confirm-no');
+      const channelsAdminStatus = document.getElementById('channels-admin-status');
+      const channelsAdminList = document.getElementById('channels-admin-list');
+
+      const reportsStatusMsg = document.getElementById('reports-status-msg');
+      const reportsListEl = document.getElementById('reports-list');
+      const reportsConfirmBox = document.getElementById('reports-confirm-box');
+      const reportsConfirmText = document.getElementById('reports-confirm-text');
+      const btnReportsConfirmYes = document.getElementById('btn-reports-confirm-yes');
+      const btnReportsConfirmNo = document.getElementById('btn-reports-confirm-no');
+
+      let currentProfileUid = '';
+      let copyResetTimeout = null;
+      let currentPublishCategory = '';
+      let selectedTmdbItem = null;
+      let editingContentId = null;
+      let editingChannelId = null;
+      let currentTvPublishMode = 'individual';
+      let tmdbSearchTimeout = null;
+      let pendingManageCallback = null;
+      let pendingReportCallback = null;
+      let pendingChannelCallback = null;
+      let manageSearchDebounce = null;
+      const itemSearchIndexCache = new WeakMap();
+
+      function normalizeText(str) {
+        if (!str) return '';
+        return String(str)
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[._\-:/\\,;!?'’"()[\]{}]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function getCandidateTitles(item) {
+        const candidates = [
+          item.title,
+          item.titulo,
+          item.name,
+          item.nome,
+          item.original_title,
+          item.originalTitle,
+          item.original_name
+        ];
+        if (Array.isArray(item.aliases)) candidates.push(...item.aliases);
+        return candidates.filter((val) => typeof val === 'string' && val.trim().length > 0);
+      }
+
+      function getIndexedSearchEntries(item) {
+        if (item && typeof item === 'object' && itemSearchIndexCache.has(item)) {
+          return itemSearchIndexCache.get(item);
+        }
+        const indexed = getCandidateTitles(item)
+          .map((rawTitle) => {
+            const normTitle = normalizeText(rawTitle);
+            return normTitle ? { normTitle, compTitle: normTitle.replace(/\s+/g, '') } : null;
+          })
+          .filter(Boolean);
+        if (item && typeof item === 'object') {
+          itemSearchIndexCache.set(item, indexed);
+        }
+        return indexed;
+      }
+
+      function matchesQuickSearch(item, query) {
+        const normQ = normalizeText(query);
+        if (!normQ) return true;
+        const compQ = normQ.replace(/\s+/g, '');
+        return getIndexedSearchEntries(item).some(
+          (e) => e.normTitle.includes(normQ) || e.compTitle.includes(compQ)
+        );
+      }
+
+      function resolvePosterUrl(item) {
+        const rawPoster = item.poster || item.posterUrl || item.poster_path || item.capa || '';
+        if (!rawPoster) return '';
+        if (rawPoster.startsWith('http://') || rawPoster.startsWith('https://')) {
+          return rawPoster.replace('/t/p/w500/', '/t/p/w342/');
+        }
+        if (rawPoster.startsWith('/')) {
+          return `https://image.tmdb.org/t/p/w342${rawPoster}`;
+        }
+        return rawPoster;
+      }
+
+      function pushHistoryState(replace = false) {
+        if (isRestoringHistory) return;
+        try {
+          if (replace) {
+            window.history.replaceState({ authMode: currentAuthMode }, '', window.location.href);
+          } else {
+            window.history.pushState({ authMode: currentAuthMode }, '', window.location.href);
+          }
+        } catch {}
+      }
+
+      function showAuthSubView(mode, skipHistory = false) {
+        const changed = currentAuthMode !== mode;
+        currentAuthMode = mode;
+
+        loginError.textContent = '';
+        logoutConfirmBox.classList.add('hidden');
+        if (publishConfirmBox) publishConfirmBox.classList.add('hidden');
+        if (manageActionConfirmBox) manageActionConfirmBox.classList.add('hidden');
+        if (channelConfirmBox) channelConfirmBox.classList.add('hidden');
+        if (reportsConfirmBox) reportsConfirmBox.classList.add('hidden');
+
+        viewLogin.classList.toggle('hidden', mode !== 'login');
+        viewLogged.classList.toggle('hidden', mode !== 'logged');
+        viewPublishCategory.classList.toggle('hidden', mode !== 'pub-category');
+        viewPublishSearch.classList.toggle('hidden', mode !== 'pub-search');
+        viewPublishLinks.classList.toggle('hidden', mode !== 'pub-links');
+        viewManageContents.classList.toggle('hidden', mode !== 'manage-contents');
+        if (viewManageChannels) viewManageChannels.classList.toggle('hidden', mode !== 'manage-channels');
+        if (viewReports) viewReports.classList.toggle('hidden', mode !== 'reports');
+
+        if (profileContainer) {
+          const isTopScreen = mode === 'reports' || mode === 'manage-contents' || mode === 'manage-channels' || mode === 'pub-links' || mode === 'pub-search';
+          profileContainer.classList.toggle('top-aligned', isTopScreen);
+        }
+
+        if (changed && !skipHistory) {
+          pushHistoryState(false);
+        }
+      }
+
+      function renderAdminLogged(user, skipHistory = false) {
+        currentProfileUid = user.uid;
+        profileDisplayName.textContent = user.displayName || 'Administrador';
+        profileUidBtn.classList.remove('copied');
+        profileUidBtn.textContent = `UID: ${user.uid}`;
+        updateReportsBadge();
+        showAuthSubView('logged', skipHistory);
+      }
+
+      document.getElementById('header-logo-btn').addEventListener('click', () => {
+        if (auth.currentUser && auth.currentUser.uid === ADMIN_UID) {
+          showAuthSubView('logged');
+        }
+      });
+
+      profileUidBtn.addEventListener('click', async () => {
+        if (!currentProfileUid) return;
+        try {
+          await navigator.clipboard.writeText(currentProfileUid);
+        } catch {
+          const tempInput = document.createElement('input');
+          tempInput.value = currentProfileUid;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+
+        profileUidBtn.classList.add('copied');
+        profileUidBtn.textContent = 'Copiado!';
+
+        if (copyResetTimeout) clearTimeout(copyResetTimeout);
+        copyResetTimeout = setTimeout(() => {
+          profileUidBtn.classList.remove('copied');
+          profileUidBtn.textContent = `UID: ${currentProfileUid}`;
+        }, 1600);
+      });
+
+      document.querySelectorAll('.toggle-password-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inputId = btn.getAttribute('data-target');
+          const input = document.getElementById(inputId);
+          const eyeOpen = btn.querySelector('.eye-open');
+          const eyeClosed = btn.querySelector('.eye-closed');
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isPassword);
+          eyeClosed.classList.toggle('hidden', !isPassword);
+        });
+      });
+
+      viewLogin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!email || !password) {
+          loginError.textContent = 'Preencha e-mail e senha.';
+          return;
+        }
+
+        const btn = document.getElementById('btn-login-submit');
+        btn.disabled = true;
+        loginError.textContent = '';
+
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          if (cred.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            loginError.textContent = 'Acesso restrito. Esta conta não possui permissão de administrador.';
+            return;
+          }
+          renderAdminLogged(cred.user);
+        } catch (err) {
+          if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+            loginError.textContent = 'E-mail ou senha incorretos.';
+          } else if (err.code === 'auth/invalid-email') {
+            loginError.textContent = 'Formato de e-mail inválido.';
+          } else {
+            loginError.textContent = 'Não foi possível entrar. Verifique sua conexão.';
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-logout-ask').addEventListener('click', () => {
+        logoutConfirmBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-logout-cancel').addEventListener('click', () => {
+        logoutConfirmBox.classList.add('hidden');
+      });
+
+      document.getElementById('btn-logout-confirm').addEventListener('click', async () => {
+        stopReportsListener();
+        try {
+          await signOut(auth);
+        } catch {}
+        document.getElementById('login-email').value = '';
+        document.getElementById('login-password').value = '';
+        showAuthSubView('login');
+      });
+
+      function isValidUrlForCategory(rawUrl, category) {
+        let parsed;
+        try {
+          parsed = new URL(rawUrl);
+        } catch {
+          return false;
+        }
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+
+        const host = parsed.hostname.toLowerCase();
+        if (category === 'Publicar Drive') {
+          return host === 'drive.google.com' || host.endsWith('.drive.google.com') || host === 'docs.google.com';
+        }
+        if (category === 'Publicar Telegram') {
+          return host === 't.me' || host.endsWith('.t.me') || host === 'telegram.me' || host === 'telegram.dog';
+        }
+        return true;
+      }
+
+      function getPlaceholderForCategory(category) {
+        if (category === 'Publicar Drive') return 'Cole o link do Google Drive...';
+        if (category === 'Publicar Telegram') return 'Cole o link do Telegram...';
+        return 'Cole o link aqui...';
+      }
+
+      function getSourceShortLabel(category) {
+        if (category === 'Publicar Drive') return 'Drive';
+        if (category === 'Publicar Telegram') return 'Telegram';
+        if (category === 'Publicação automatizada') return 'Automatizado';
+        return 'Outro link';
+      }
+
+      function buildAutomatedEpisodeUrl(baseUrl, seasonNum, episodeNum) {
+        const cleanBase = String(baseUrl || '').trim();
+        if (!cleanBase) return '';
+
+        const sxeRegex = /(\d+)([xX])(\d+)(?=[^/]*$)/;
+        if (sxeRegex.test(cleanBase)) {
+          return cleanBase.replace(sxeRegex, (_, _s, sep) => `${seasonNum}${sep}${episodeNum}`);
+        }
+
+        const seRegex = /([sS])(\d{1,3})([eE])(\d{1,3})(?=[^/]*$)/;
+        if (seRegex.test(cleanBase)) {
+          return cleanBase.replace(seRegex, (_, sPrefix, sDigits, ePrefix, eDigits) => {
+            const sPad = sDigits.length > 1 ? String(seasonNum).padStart(sDigits.length, '0') : String(seasonNum);
+            const ePad = eDigits.length > 1 ? String(episodeNum).padStart(eDigits.length, '0') : String(episodeNum);
+            return `${sPrefix}${sPad}${ePrefix}${ePad}`;
+          });
+        }
+
+        const lastNumRegex = /(\d+)(?=\.[a-zA-Z0-9]{2,5}(?:\?.*)?$|(?:\?.*)?$)/;
+        if (lastNumRegex.test(cleanBase)) {
+          return cleanBase.replace(lastNumRegex, (digits) => {
+            return digits.length > 1 ? String(episodeNum).padStart(digits.length, '0') : String(episodeNum);
+          });
+        }
+
+        return cleanBase;
+      }
+
+      function createLinkBoxElement(index, totalCount, isSeriesMode = false, initialData = null, boxSourceCategory = '') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'link-box-item';
+        const effectiveSource = (initialData && initialData.sourceType) || boxSourceCategory || currentPublishCategory;
+        wrapper.dataset.sourceType = effectiveSource;
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'link-box-header-row';
+
+        const label = document.createElement('span');
+        label.className = 'link-box-label';
+        const sourceTag = effectiveSource ? ` (${getSourceShortLabel(effectiveSource)})` : '';
+        label.textContent = (isSeriesMode ? `Episódio ${index + 1}` : `Caixinha ${index + 1}`) + sourceTag;
+        headerRow.appendChild(label);
+
+        const subLabel = document.createElement('label');
+        subLabel.className = 'subtitled-check-label';
+        const subCheck = document.createElement('input');
+        subCheck.type = 'checkbox';
+        subCheck.className = 'link-box-subtitled';
+        subCheck.checked = Boolean(initialData && initialData.legendado);
+        const subText = document.createElement('span');
+        subText.textContent = 'Legendado';
+        subLabel.appendChild(subCheck);
+        subLabel.appendChild(subText);
+
+        const playerLabel = document.createElement('label');
+        playerLabel.className = 'subtitled-check-label';
+        const playerCheck = document.createElement('input');
+        playerCheck.type = 'checkbox';
+        playerCheck.className = 'link-box-player';
+        playerCheck.checked = Boolean(initialData && initialData.usePlayer);
+        const playerText = document.createElement('span');
+        playerText.textContent = 'Player';
+        playerLabel.appendChild(playerCheck);
+        playerLabel.appendChild(playerText);
+
+        const headerChecksWrap = document.createElement('div');
+        headerChecksWrap.style.display = 'inline-flex';
+        headerChecksWrap.style.alignItems = 'center';
+        headerChecksWrap.style.gap = '0.65rem';
+        headerChecksWrap.appendChild(playerLabel);
+        headerChecksWrap.appendChild(subLabel);
+
+        headerRow.appendChild(headerChecksWrap);
+
+        wrapper.appendChild(headerRow);
+
+        const row = document.createElement('div');
+        row.className = 'link-box-row';
+
+        const input = document.createElement('input');
+        input.type = 'url';
+        input.className = 'link-box-input';
+        input.placeholder = getPlaceholderForCategory(effectiveSource);
+        if (initialData && initialData.url) {
+          input.value = initialData.url;
+        }
+        input.addEventListener('input', () => input.classList.remove('invalid'));
+        row.appendChild(input);
+
+        if (totalCount > 1) {
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'btn-remove-link-box';
+          removeBtn.setAttribute('aria-label', 'Remover caixinha');
+          removeBtn.textContent = '✕';
+          removeBtn.addEventListener('click', () => {
+            wrapper.remove();
+            refreshLinkBoxLabels();
+          });
+          row.appendChild(removeBtn);
+        }
+
+        wrapper.appendChild(row);
+
+        if (selectedTmdbItem && selectedTmdbItem.type === 'tv' && !isSeriesMode) {
+          const singleSeasonRow = document.createElement('div');
+          singleSeasonRow.className = 'single-season-row';
+
+          const singleSeasonLabel = document.createElement('label');
+          singleSeasonLabel.className = 'subtitled-check-label';
+          const singleSeasonCheck = document.createElement('input');
+          singleSeasonCheck.type = 'checkbox';
+          singleSeasonCheck.className = 'link-box-single-season';
+          singleSeasonCheck.checked = Boolean(initialData && initialData.isSingleSeasonLink);
+          const singleSeasonText = document.createElement('span');
+          singleSeasonText.textContent = 'Temporada em um só link';
+          singleSeasonLabel.appendChild(singleSeasonCheck);
+          singleSeasonLabel.appendChild(singleSeasonText);
+
+          const seasonNumWrap = document.createElement('div');
+          seasonNumWrap.className = `single-season-num-wrap${singleSeasonCheck.checked ? '' : ' hidden'}`;
+          const numSpan = document.createElement('span');
+          numSpan.textContent = 'Temp.:';
+          const numInput = document.createElement('input');
+          numInput.type = 'number';
+          numInput.min = '1';
+          numInput.max = '99';
+          numInput.className = 'single-season-num-input';
+          numInput.value = String((initialData && initialData.seasonNumber) || index + 1);
+          seasonNumWrap.appendChild(numSpan);
+          seasonNumWrap.appendChild(numInput);
+
+          const updateSingleSeasonUi = () => {
+            const active = singleSeasonCheck.checked;
+            seasonNumWrap.classList.toggle('hidden', !active);
+            const sNum = Math.max(1, parseInt(numInput.value, 10) || index + 1);
+            label.textContent = active
+              ? `Temporada ${sNum} completa${sourceTag}`
+              : `Episódio ${index + 1}${sourceTag}`;
+          };
+
+          singleSeasonCheck.addEventListener('change', updateSingleSeasonUi);
+          numInput.addEventListener('input', updateSingleSeasonUi);
+
+          singleSeasonRow.appendChild(singleSeasonLabel);
+          singleSeasonRow.appendChild(seasonNumWrap);
+          wrapper.appendChild(singleSeasonRow);
+
+          if (singleSeasonCheck.checked) {
+            updateSingleSeasonUi();
+          }
+        }
+
+        return wrapper;
+      }
+
+      function refreshLinkBoxLabels() {
+        const isTv = selectedTmdbItem && selectedTmdbItem.type === 'tv';
+        const items = Array.from(linksBuilderList.querySelectorAll('.link-box-item'));
+        items.forEach((item, idx) => {
+          const label = item.querySelector('.link-box-label');
+          const boxSource = item.dataset.sourceType || currentPublishCategory;
+          const sourceTag = boxSource ? ` (${getSourceShortLabel(boxSource)})` : '';
+          const singleCheck = item.querySelector('.link-box-single-season');
+          const numInput = item.querySelector('.single-season-num-input');
+          if (label) {
+            if (isTv && singleCheck && singleCheck.checked) {
+              const sNum = Math.max(1, parseInt(numInput && numInput.value, 10) || idx + 1);
+              label.textContent = `Temporada ${sNum} completa${sourceTag}`;
+            } else {
+              label.textContent = (isTv ? `Episódio ${idx + 1}` : `Caixinha ${idx + 1}`) + sourceTag;
+            }
+          }
+          const existingBtn = item.querySelector('.btn-remove-link-box');
+          if (items.length <= 1 && existingBtn) {
+            existingBtn.remove();
+          } else if (items.length > 1 && !existingBtn) {
+            const row = item.querySelector('.link-box-row');
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-remove-link-box';
+            removeBtn.setAttribute('aria-label', 'Remover caixinha');
+            removeBtn.textContent = '✕';
+            removeBtn.addEventListener('click', () => {
+              item.remove();
+              refreshLinkBoxLabels();
+            });
+            row.appendChild(removeBtn);
+          }
+        });
+      }
+
+      function resetLinksBuilder(initialLinks = null) {
+        linksBuilderList.innerHTML = '';
+        if (Array.isArray(initialLinks) && initialLinks.length > 0) {
+          initialLinks.forEach((lnk, idx) => {
+            linksBuilderList.appendChild(
+              createLinkBoxElement(idx, initialLinks.length, false, lnk, lnk.sourceType || currentPublishCategory)
+            );
+          });
+        } else {
+          linksBuilderList.appendChild(createLinkBoxElement(0, 1, false, null, currentPublishCategory));
+        }
+        refreshLinkBoxLabels();
+      }
+
+      function setTvPublishMode(mode) {
+        currentTvPublishMode = mode;
+        const isAutomated = mode === 'automated';
+        btnModeIndividual.classList.toggle('active', mode === 'individual');
+        btnModeSeasons.classList.toggle('active', mode === 'seasons');
+        if (btnModeAutomated) btnModeAutomated.classList.toggle('active', isAutomated);
+        if (automatedBasePanel) automatedBasePanel.classList.toggle('hidden', !isAutomated);
+        individualLinksSection.classList.toggle('hidden', mode !== 'individual');
+        seasonsLinksSection.classList.toggle('hidden', mode !== 'seasons' && !isAutomated);
+        publishLinksFeedback.textContent = '';
+        publishConfirmBox.classList.add('hidden');
+      }
+
+      btnModeIndividual.addEventListener('click', () => setTvPublishMode('individual'));
+      btnModeSeasons.addEventListener('click', () => setTvPublishMode('seasons'));
+      if (btnModeAutomated) {
+        btnModeAutomated.addEventListener('click', () => setTvPublishMode('automated'));
+      }
+
+      if (btnAutoGenerateSeasons) {
+        btnAutoGenerateSeasons.addEventListener('click', () => {
+          const baseUrl = autoBaseUrlInput ? autoBaseUrlInput.value.trim() : '';
+          if (!baseUrl) {
+            publishLinksFeedback.style.color = '#f87171';
+            publishLinksFeedback.textContent = 'Insira o link base antes de gerar as temporadas.';
+            if (autoBaseUrlInput) autoBaseUrlInput.focus();
+            return;
+          }
+          try {
+            const parsed = new URL(baseUrl);
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Invalid');
+          } catch {
+            publishLinksFeedback.style.color = '#f87171';
+            publishLinksFeedback.textContent = 'Insira um link base válido começando com http:// ou https://';
+            if (autoBaseUrlInput) autoBaseUrlInput.focus();
+            return;
+          }
+
+          publishLinksFeedback.textContent = '';
+          const totalSeasons = Math.min(50, Math.max(1, parseInt(autoSeasonsCountInput && autoSeasonsCountInput.value, 10) || 1));
+          seasonsBuilderList.innerHTML = '';
+          for (let sIdx = 0; sIdx < totalSeasons; sIdx++) {
+            addSeasonCard(sIdx, null, true);
+          }
+        });
+      }
+
+      function refreshSeasonsBuilderLabels() {
+        const seasonCards = Array.from(seasonsBuilderList.querySelectorAll('.season-card'));
+        seasonCards.forEach((card, sIdx) => {
+          const titleEl = card.querySelector('.season-card-title');
+          if (titleEl) {
+            titleEl.textContent = `Temporada ${sIdx + 1}`;
+          }
+          const epItems = Array.from(card.querySelectorAll('.link-box-item'));
+          epItems.forEach((epItem, eIdx) => {
+            const epLabel = epItem.querySelector('.link-box-label');
+            const epSource = epItem.dataset.sourceType || currentPublishCategory;
+            const sourceTag = epSource ? ` (${getSourceShortLabel(epSource)})` : '';
+            if (epLabel) {
+              epLabel.textContent = `Episódio ${eIdx + 1}${sourceTag}`;
+            }
+          });
+        });
+      }
+
+      function addSeasonCard(seasonIndex, initialEpisodes = null, showAutoEpBar = false) {
+        const seasonCard = document.createElement('div');
+        seasonCard.className = 'season-card';
+
+        const header = document.createElement('div');
+        header.className = 'season-card-header';
+
+        const title = document.createElement('span');
+        title.className = 'season-card-title';
+        title.textContent = `Temporada ${seasonIndex + 1}`;
+
+        const headerRightControls = document.createElement('div');
+        headerRightControls.style.display = 'inline-flex';
+        headerRightControls.style.alignItems = 'center';
+        headerRightControls.style.gap = '0.55rem';
+
+        const seasonPlayerLabel = document.createElement('label');
+        seasonPlayerLabel.className = 'subtitled-check-label';
+        const seasonPlayerCheck = document.createElement('input');
+        seasonPlayerCheck.type = 'checkbox';
+        seasonPlayerCheck.className = 'season-all-player-check';
+        const initialAllPlayer = Array.isArray(initialEpisodes) && initialEpisodes.length > 0
+          ? initialEpisodes.every((ep) => Boolean(ep && ep.usePlayer))
+          : Boolean(autoDefaultPlayer && autoDefaultPlayer.checked);
+        seasonPlayerCheck.checked = initialAllPlayer;
+        const seasonPlayerText = document.createElement('span');
+        seasonPlayerText.textContent = 'Player (todos)';
+        seasonPlayerLabel.appendChild(seasonPlayerCheck);
+        seasonPlayerLabel.appendChild(seasonPlayerText);
+
+        const removeSeasonBtn = document.createElement('button');
+        removeSeasonBtn.type = 'button';
+        removeSeasonBtn.className = 'btn-remove-season';
+        removeSeasonBtn.textContent = 'Remover';
+        removeSeasonBtn.addEventListener('click', () => {
+          seasonCard.remove();
+          refreshSeasonsBuilderLabels();
+        });
+
+        headerRightControls.appendChild(seasonPlayerLabel);
+        headerRightControls.appendChild(removeSeasonBtn);
+
+        header.appendChild(title);
+        header.appendChild(headerRightControls);
+
+        const episodesList = document.createElement('div');
+        episodesList.className = 'season-episodes-list';
+
+        seasonPlayerCheck.addEventListener('change', () => {
+          const checkedState = seasonPlayerCheck.checked;
+          episodesList.querySelectorAll('.link-box-player').forEach((cb) => {
+            cb.checked = checkedState;
+          });
+        });
+
+        const isAutoCapable = showAutoEpBar || currentTvPublishMode === 'automated' || currentTvPublishMode === 'seasons';
+
+        if (isAutoCapable) {
+          const autoEpBar = document.createElement('div');
+          autoEpBar.className = 'season-auto-ep-bar';
+
+          const seasonBaseUrlInput = document.createElement('input');
+          seasonBaseUrlInput.type = 'url';
+          seasonBaseUrlInput.className = 'season-base-url-input';
+          seasonBaseUrlInput.placeholder = `Link base da Temporada ${seasonIndex + 1} (ex: .../${seasonIndex + 1}x1.mp4)`;
+          if (autoBaseUrlInput && autoBaseUrlInput.value.trim()) {
+            seasonBaseUrlInput.value = autoBaseUrlInput.value.trim();
+          }
+
+          const controlsRow = document.createElement('div');
+          controlsRow.className = 'season-auto-ep-controls';
+
+          const epCountInput = document.createElement('input');
+          epCountInput.type = 'number';
+          epCountInput.min = '1';
+          epCountInput.max = '200';
+          epCountInput.value = '5';
+          epCountInput.className = 'auto-gen-num-input';
+          epCountInput.setAttribute('aria-label', 'Quantidade de episódios');
+
+          const genEpsBtn = document.createElement('button');
+          genEpsBtn.type = 'button';
+          genEpsBtn.className = 'btn-auto-gen-action';
+          genEpsBtn.textContent = 'Gerar episódios';
+          genEpsBtn.addEventListener('click', () => {
+            const seasonSpecificBase = seasonBaseUrlInput.value.trim();
+            const globalBase = autoBaseUrlInput ? autoBaseUrlInput.value.trim() : '';
+            const baseUrl = seasonSpecificBase || globalBase;
+
+            if (!baseUrl) {
+              publishLinksFeedback.style.color = '#f87171';
+              publishLinksFeedback.textContent = 'Preencha o link base da temporada para gerar os episódios.';
+              seasonBaseUrlInput.focus();
+              return;
+            }
+            publishLinksFeedback.textContent = '';
+
+            const allSeasonCards = Array.from(seasonsBuilderList.querySelectorAll('.season-card'));
+            const currentSeasonNumber = Math.max(1, allSeasonCards.indexOf(seasonCard) + 1);
+            const totalEps = Math.min(200, Math.max(1, parseInt(epCountInput.value, 10) || 1));
+            const usePlayerFlag = Boolean(seasonPlayerCheck.checked);
+            const legendadoFlag = Boolean(autoDefaultSubtitled && autoDefaultSubtitled.checked);
+
+            episodesList.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            for (let eIdx = 0; eIdx < totalEps; eIdx++) {
+              const generatedUrl = buildAutomatedEpisodeUrl(baseUrl, currentSeasonNumber, eIdx + 1);
+              const epBox = createLinkBoxElement(
+                eIdx,
+                totalEps,
+                true,
+                {
+                  url: generatedUrl,
+                  usePlayer: usePlayerFlag,
+                  legendado: legendadoFlag,
+                  sourceType: 'Publicação automatizada'
+                },
+                'Publicação automatizada'
+              );
+              const rmBtn = epBox.querySelector('.btn-remove-link-box');
+              if (rmBtn) {
+                rmBtn.addEventListener('click', () => {
+                  epBox.remove();
+                  refreshSeasonsBuilderLabels();
+                });
+              }
+              frag.appendChild(epBox);
+            }
+            episodesList.appendChild(frag);
+            refreshSeasonsBuilderLabels();
+          });
+
+          controlsRow.appendChild(epCountInput);
+          controlsRow.appendChild(genEpsBtn);
+          autoEpBar.appendChild(seasonBaseUrlInput);
+          autoEpBar.appendChild(controlsRow);
+
+          seasonCard.appendChild(header);
+          seasonCard.appendChild(autoEpBar);
+        } else {
+          seasonCard.appendChild(header);
+        }
+
+        if (Array.isArray(initialEpisodes) && initialEpisodes.length > 0) {
+          const initFrag = document.createDocumentFragment();
+          initialEpisodes.forEach((ep, eIdx) => {
+            const epBox = createLinkBoxElement(eIdx, initialEpisodes.length, true, ep, ep.sourceType || currentPublishCategory);
+            const rmBtn = epBox.querySelector('.btn-remove-link-box');
+            if (rmBtn) {
+              rmBtn.addEventListener('click', () => {
+                epBox.remove();
+                refreshSeasonsBuilderLabels();
+              });
+            }
+            initFrag.appendChild(epBox);
+          });
+          episodesList.appendChild(initFrag);
+        } else if (!showAutoEpBar && currentTvPublishMode !== 'automated') {
+          episodesList.appendChild(
+            createLinkBoxElement(
+              0,
+              1,
+              true,
+              { usePlayer: Boolean(seasonPlayerCheck.checked) },
+              currentPublishCategory
+            )
+          );
+        }
+
+        const addEpBtn = document.createElement('button');
+        addEpBtn.type = 'button';
+        addEpBtn.className = 'btn-add-link-box';
+        addEpBtn.textContent = '+ Adicionar episódio';
+        addEpBtn.addEventListener('click', () => {
+          const epCount = episodesList.querySelectorAll('.link-box-item').length;
+          const newEpBox = createLinkBoxElement(
+            epCount,
+            epCount + 1,
+            true,
+            { usePlayer: Boolean(seasonPlayerCheck.checked) },
+            currentPublishCategory
+          );
+          const rmBtn = newEpBox.querySelector('.btn-remove-link-box');
+          if (rmBtn) {
+            rmBtn.addEventListener('click', () => {
+              newEpBox.remove();
+              refreshSeasonsBuilderLabels();
+            });
+          }
+          episodesList.appendChild(newEpBox);
+          refreshSeasonsBuilderLabels();
+        });
+
+        const extraEpSourceRow = document.createElement('div');
+        extraEpSourceRow.className = 'extra-source-buttons-row';
+        [
+          { source: 'Publicar Drive', text: '+ Ep. Drive' },
+          { source: 'Publicar Telegram', text: '+ Ep. Telegram' },
+          { source: 'Publicar outro tipo de link', text: '+ Ep. Outro' }
+        ].forEach((opt) => {
+          const extraBtn = document.createElement('button');
+          extraBtn.type = 'button';
+          extraBtn.className = 'btn-add-extra-source';
+          extraBtn.textContent = opt.text;
+          extraBtn.addEventListener('click', () => {
+            const epCount = episodesList.querySelectorAll('.link-box-item').length;
+            const newEpBox = createLinkBoxElement(
+              epCount,
+              epCount + 1,
+              true,
+              { usePlayer: Boolean(seasonPlayerCheck.checked) },
+              opt.source
+            );
+            const rmBtn = newEpBox.querySelector('.btn-remove-link-box');
+            if (rmBtn) {
+              rmBtn.addEventListener('click', () => {
+                newEpBox.remove();
+                refreshSeasonsBuilderLabels();
+              });
+            }
+            episodesList.appendChild(newEpBox);
+            refreshSeasonsBuilderLabels();
+          });
+          extraEpSourceRow.appendChild(extraBtn);
+        });
+
+        seasonCard.appendChild(episodesList);
+        seasonCard.appendChild(addEpBtn);
+        seasonCard.appendChild(extraEpSourceRow);
+        seasonsBuilderList.appendChild(seasonCard);
+        refreshSeasonsBuilderLabels();
+      }
+
+      function resetSeasonsBuilder(initialSeasons = null) {
+        seasonsBuilderList.innerHTML = '';
+        if (Array.isArray(initialSeasons) && initialSeasons.length > 0) {
+          initialSeasons.forEach((sObj, sIdx) => {
+            addSeasonCard(sIdx, sObj.episodes || []);
+          });
+        } else if (currentTvPublishMode !== 'automated') {
+          addSeasonCard(0, null);
+        }
+      }
+
+      document.getElementById('btn-add-season').addEventListener('click', () => {
+        const count = seasonsBuilderList.querySelectorAll('.season-card').length;
+        addSeasonCard(count, null, currentTvPublishMode === 'automated');
+      });
+
+      document.getElementById('btn-add-link-box').addEventListener('click', () => {
+        const currentCount = linksBuilderList.querySelectorAll('.link-box-item').length;
+        linksBuilderList.appendChild(createLinkBoxElement(currentCount, currentCount + 1, false, null, currentPublishCategory));
+        refreshLinkBoxLabels();
+      });
+
+      document.querySelectorAll('.btn-add-extra-source').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const extraSource = btn.getAttribute('data-extra-source') || currentPublishCategory;
+          const currentCount = linksBuilderList.querySelectorAll('.link-box-item').length;
+          linksBuilderList.appendChild(createLinkBoxElement(currentCount, currentCount + 1, false, null, extraSource));
+          refreshLinkBoxLabels();
+        });
+      });
+
+      function updateEditCategoryButtons() {
+        editCategorySelector.querySelectorAll('.mode-switch-btn').forEach((btn) => {
+          const cat = btn.getAttribute('data-edit-cat');
+          btn.classList.toggle('active', cat === currentPublishCategory);
+        });
+      }
+
+      editCategorySelector.querySelectorAll('.mode-switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentPublishCategory = btn.getAttribute('data-edit-cat');
+          updateEditCategoryButtons();
+          linksBuilderList.querySelectorAll('.link-box-input').forEach((inp) => {
+            inp.placeholder = getPlaceholderForCategory(currentPublishCategory);
+            inp.classList.remove('invalid');
+          });
+          seasonsBuilderList.querySelectorAll('.link-box-input').forEach((inp) => {
+            inp.placeholder = getPlaceholderForCategory(currentPublishCategory);
+            inp.classList.remove('invalid');
+          });
+        });
+      });
+
+      async function fetchTmdbLogoUrl(mediaType, tmdbId) {
+        try {
+          const url = `https://api.themoviedb.org/3/${mediaType}/${tmdbId}/images?include_image_language=pt,en,null`;
+          const response = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+          if (!response.ok) return '';
+          const data = await response.json();
+          const logos = Array.isArray(data.logos) ? data.logos : [];
+          if (logos.length === 0) return '';
+
+          const ptLogo = logos.find((l) => l.iso_639_1 === 'pt');
+          const enLogo = logos.find((l) => l.iso_639_1 === 'en');
+          const chosen = ptLogo || enLogo || logos[0];
+
+          return chosen && chosen.file_path
+            ? `https://image.tmdb.org/t/p/w500${chosen.file_path}`
+            : '';
+        } catch {
+          return '';
+        }
+      }
+
+      async function fetchTmdbDetailsForItem(mediaType, tmdbId) {
+        if (!mediaType || !tmdbId) return { genreIds: [], genres: [], overview: '', voteAverage: 0, runtime: 0, numberOfSeasons: 0 };
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${tmdbId}?language=pt-BR`, {
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+          if (!res.ok) return { genreIds: [], genres: [], overview: '', voteAverage: 0, runtime: 0, numberOfSeasons: 0 };
+          const data = await res.json();
+          const genres = Array.isArray(data.genres) ? data.genres : [];
+          const genreIds = genres.map((g) => g.id);
+          const overview = typeof data.overview === 'string' ? data.overview : '';
+          const voteAverage = Number(data.vote_average || 0);
+          const runtime = Number(data.runtime || 0);
+          const numberOfSeasons = Number(data.number_of_seasons || 0);
+          return { genreIds, genres, overview, voteAverage, runtime, numberOfSeasons };
+        } catch {
+          return { genreIds: [], genres: [], overview: '', voteAverage: 0, runtime: 0, numberOfSeasons: 0 };
+        }
+      }
+
+      async function openPublishLinksView(item, existingDoc = null) {
+        editingContentId = existingDoc ? existingDoc.id : null;
+        selectedTmdbItem = item;
+        publishLinksHeading.textContent = existingDoc ? 'Editar conteúdo' : currentPublishCategory;
+        btnPublishSubmit.textContent = existingDoc ? 'Salvar alterações' : 'Publicar';
+        publishLinksFeedback.textContent = '';
+        publishLinksFeedback.style.color = '#f87171';
+        publishConfirmBox.classList.add('hidden');
+        if (publishHdcamCheckbox) {
+          publishHdcamCheckbox.checked = Boolean(existingDoc && existingDoc.isHdcam);
+        }
+
+        if (existingDoc) {
+          editCategorySelector.classList.remove('hidden');
+          updateEditCategoryButtons();
+        } else {
+          editCategorySelector.classList.add('hidden');
+        }
+
+        selectedMediaCard.innerHTML = '';
+        if (item.poster) {
+          const img = document.createElement('img');
+          img.className = 'selected-media-poster';
+          img.src = item.poster;
+          img.alt = item.title;
+          selectedMediaCard.appendChild(img);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'selected-media-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'selected-media-title';
+        titleEl.textContent = item.title;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'selected-media-meta';
+        const typeLabel = item.type === 'tv' ? 'Série' : 'Filme';
+        metaEl.textContent = item.year ? `${typeLabel} • ${item.year}` : typeLabel;
+
+        info.appendChild(titleEl);
+        info.appendChild(metaEl);
+        selectedMediaCard.appendChild(info);
+
+        if (item.type === 'tv') {
+          tvPublishModeRow.classList.remove('hidden');
+          if (autoBaseUrlInput) autoBaseUrlInput.value = '';
+          if (autoSeasonsCountInput) autoSeasonsCountInput.value = '1';
+          if (existingDoc && existingDoc.publishMode === 'seasons' && Array.isArray(existingDoc.seasons)) {
+            setTvPublishMode('seasons');
+            resetSeasonsBuilder(existingDoc.seasons);
+            resetLinksBuilder(null);
+          } else if (currentPublishCategory === 'Publicação automatizada') {
+            setTvPublishMode('automated');
+            resetSeasonsBuilder(null);
+            resetLinksBuilder(null);
+          } else {
+            setTvPublishMode('individual');
+            resetLinksBuilder(existingDoc ? existingDoc.links : null);
+            resetSeasonsBuilder(null);
+          }
+        } else {
+          tvPublishModeRow.classList.add('hidden');
+          if (automatedBasePanel) automatedBasePanel.classList.add('hidden');
+          setTvPublishMode('individual');
+          resetLinksBuilder(existingDoc ? existingDoc.links : null);
+        }
+
+        showAuthSubView('pub-links');
+
+        if (!item.logo && item.tmdbId && item.type) {
+          const fetchedLogo = await fetchTmdbLogoUrl(item.type, item.tmdbId);
+          if (fetchedLogo && selectedTmdbItem && selectedTmdbItem.tmdbId === item.tmdbId) {
+            selectedTmdbItem.logo = fetchedLogo;
+          }
+        }
+      }
+
+      async function searchTmdbMedia(query) {
+        const cleanQuery = query.trim();
+        if (!cleanQuery) {
+          tmdbResultsList.innerHTML = '';
+          tmdbSearchStatus.classList.add('hidden');
+          return;
+        }
+
+        tmdbSearchStatus.textContent = 'Buscando no TMDB...';
+        tmdbSearchStatus.classList.remove('hidden');
+
+        try {
+          const url = `https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(cleanQuery)}&language=pt-BR&include_adult=false`;
+          const response = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+              'Content-Type': 'application/json;charset=utf-8'
+            }
+          });
+
+          if (!response.ok) throw new Error('TMDB HTTP error');
+          const data = await response.json();
+          const filtered = (data.results || [])
+            .filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
+            .slice(0, 12);
+
+          tmdbResultsList.innerHTML = '';
+
+          if (filtered.length === 0) {
+            tmdbSearchStatus.textContent = 'Nenhum filme ou série encontrado.';
+            return;
+          }
+
+          tmdbSearchStatus.classList.add('hidden');
+
+          filtered.forEach((raw) => {
+            const isMovie = raw.media_type === 'movie';
+            const title = isMovie ? (raw.title || raw.original_title) : (raw.name || raw.original_name);
+            const originalTitle = isMovie ? (raw.original_title || '') : (raw.original_name || '');
+            const dateStr = isMovie ? (raw.release_date || '') : (raw.first_air_date || '');
+            const year = dateStr ? dateStr.slice(0, 4) : '';
+            const posterUrl = raw.poster_path ? `https://image.tmdb.org/t/p/w500${raw.poster_path}` : '';
+            const backdropUrl = raw.backdrop_path
+              ? `https://image.tmdb.org/t/p/w1280${raw.backdrop_path}`
+              : posterUrl;
+
+            const itemObj = {
+              tmdbId: raw.id,
+              type: raw.media_type,
+              title: title || 'Sem título',
+              original_title: originalTitle || title || '',
+              overview: raw.overview || '',
+              voteAverage: Number(raw.vote_average || 0),
+              year,
+              poster: posterUrl,
+              backdrop: backdropUrl,
+              logo: '',
+              genreIds: Array.isArray(raw.genre_ids) ? raw.genre_ids : []
+            };
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'tmdb-result-card';
+
+            if (posterUrl) {
+              const img = document.createElement('img');
+              img.className = 'tmdb-result-poster';
+              img.src = posterUrl;
+              img.alt = itemObj.title;
+              card.appendChild(img);
+            }
+
+            const info = document.createElement('div');
+            info.className = 'tmdb-result-info';
+
+            const titleEl = document.createElement('span');
+            titleEl.className = 'tmdb-result-title';
+            titleEl.textContent = itemObj.title;
+
+            const metaEl = document.createElement('span');
+            metaEl.className = 'tmdb-result-meta';
+            const kindText = isMovie ? 'Filme' : 'Série';
+            metaEl.textContent = year ? `${kindText} • ${year}` : kindText;
+
+            info.appendChild(titleEl);
+            info.appendChild(metaEl);
+            card.appendChild(info);
+
+            card.addEventListener('click', () => {
+              openPublishLinksView(itemObj, null);
+            });
+
+            tmdbResultsList.appendChild(card);
+          });
+        } catch {
+          tmdbResultsList.innerHTML = '';
+          tmdbSearchStatus.textContent = 'Erro ao consultar o TMDB. Tente novamente.';
+          tmdbSearchStatus.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('btn-open-publish').addEventListener('click', () => {
+        editingContentId = null;
+        showAuthSubView('pub-category');
+      });
+
+      document.getElementById('btn-pub-cat-back').addEventListener('click', () => {
+        showAuthSubView('logged');
+      });
+
+      document.querySelectorAll('.publish-option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          editingContentId = null;
+          currentPublishCategory = btn.getAttribute('data-category');
+          publishSearchHeading.textContent = currentPublishCategory;
+          tmdbSearchInput.value = '';
+          tmdbResultsList.innerHTML = '';
+          tmdbSearchStatus.classList.add('hidden');
+          showAuthSubView('pub-search');
+          setTimeout(() => tmdbSearchInput.focus(), 60);
+        });
+      });
+
+      document.getElementById('btn-pub-search-back').addEventListener('click', () => {
+        showAuthSubView('pub-category');
+      });
+
+      document.getElementById('btn-pub-links-back').addEventListener('click', () => {
+        if (editingContentId) {
+          editingContentId = null;
+          showAuthSubView('manage-contents');
+          renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+        } else {
+          showAuthSubView('pub-search');
+        }
+      });
+
+      tmdbSearchInput.addEventListener('input', (e) => {
+        clearTimeout(tmdbSearchTimeout);
+        const val = e.target.value;
+        tmdbSearchTimeout = setTimeout(() => {
+          searchTmdbMedia(val);
+        }, 380);
+      });
+
+      let pendingPublishPayload = null;
+
+      btnPublishSubmit.addEventListener('click', () => {
+        if (!selectedTmdbItem) return;
+
+        const isTvSeasons = selectedTmdbItem.type === 'tv' && (currentTvPublishMode === 'seasons' || currentTvPublishMode === 'automated');
+
+        if (!isTvSeasons) {
+          const items = Array.from(linksBuilderList.querySelectorAll('.link-box-item'));
+          const collectedLinks = [];
+          let hasInvalid = false;
+
+          for (let i = 0; i < items.length; i++) {
+            const boxEl = items[i];
+            const boxSource = boxEl.dataset.sourceType || currentPublishCategory;
+            const inputEl = boxEl.querySelector('.link-box-input');
+            const subEl = boxEl.querySelector('.link-box-subtitled');
+            const playerEl = boxEl.querySelector('.link-box-player');
+            const singleSeasonEl = boxEl.querySelector('.link-box-single-season');
+            const seasonNumEl = boxEl.querySelector('.single-season-num-input');
+            const rawVal = inputEl.value.trim();
+            if (!rawVal || !isValidUrlForCategory(rawVal, boxSource)) {
+              inputEl.classList.add('invalid');
+              hasInvalid = true;
+              continue;
+            }
+            const isSingleSeason = Boolean(singleSeasonEl && singleSeasonEl.checked);
+            const seasonNum = Math.max(1, parseInt(seasonNumEl && seasonNumEl.value, 10) || i + 1);
+            const linkObj = {
+              order: i + 1,
+              url: rawVal,
+              legendado: Boolean(subEl && subEl.checked),
+              usePlayer: Boolean(playerEl && playerEl.checked),
+              sourceType: boxSource
+            };
+            if (isSingleSeason) {
+              linkObj.isSingleSeasonLink = true;
+              linkObj.seasonNumber = seasonNum;
+              linkObj.customLabel = `Temporada ${seasonNum} completa`;
+            }
+            collectedLinks.push(linkObj);
+          }
+
+          if (hasInvalid || collectedLinks.length === 0) {
+            publishLinksFeedback.style.color = '#f87171';
+            publishLinksFeedback.textContent = 'Insira links válidos correspondentes ao tipo de cada caixinha.';
+            publishConfirmBox.classList.add('hidden');
+            return;
+          }
+
+          const hasSubtitled = collectedLinks.some((l) => l.legendado);
+
+          publishLinksFeedback.textContent = '';
+          pendingPublishPayload = {
+            ...selectedTmdbItem,
+            sourceType: currentPublishCategory,
+            publishMode: 'individual',
+            links: collectedLinks,
+            seasons: [],
+            hasSubtitled,
+            isHdcam: Boolean(publishHdcamCheckbox && publishHdcamCheckbox.checked),
+            publishedBy: currentProfileUid || '',
+            updatedAt: Date.now()
+          };
+          if (!editingContentId) {
+            pendingPublishPayload.createdAt = Date.now();
+          }
+        } else {
+          const seasonCards = Array.from(seasonsBuilderList.querySelectorAll('.season-card'));
+          if (seasonCards.length === 0) {
+            publishLinksFeedback.style.color = '#f87171';
+            publishLinksFeedback.textContent = 'Adicione pelo menos uma temporada.';
+            publishConfirmBox.classList.add('hidden');
+            return;
+          }
+
+          const collectedSeasons = [];
+          let hasInvalid = false;
+
+          for (let sIdx = 0; sIdx < seasonCards.length; sIdx++) {
+            const sCard = seasonCards[sIdx];
+            const epItems = Array.from(sCard.querySelectorAll('.link-box-item'));
+            const episodes = [];
+
+            for (let eIdx = 0; eIdx < epItems.length; eIdx++) {
+              const boxEl = epItems[eIdx];
+              const boxSource = boxEl.dataset.sourceType || currentPublishCategory;
+              const inputEl = boxEl.querySelector('.link-box-input');
+              const subEl = boxEl.querySelector('.link-box-subtitled');
+              const playerEl = boxEl.querySelector('.link-box-player');
+              const rawVal = inputEl.value.trim();
+              if (!rawVal || !isValidUrlForCategory(rawVal, boxSource)) {
+                inputEl.classList.add('invalid');
+                hasInvalid = true;
+                continue;
+              }
+              episodes.push({
+                episode: eIdx + 1,
+                url: rawVal,
+                legendado: Boolean(subEl && subEl.checked),
+                usePlayer: Boolean(playerEl && playerEl.checked),
+                sourceType: boxSource
+              });
+            }
+
+            if (episodes.length === 0) {
+              hasInvalid = true;
+            } else {
+              collectedSeasons.push({
+                season: sIdx + 1,
+                episodes
+              });
+            }
+          }
+
+          if (hasInvalid || collectedSeasons.length === 0) {
+            publishLinksFeedback.style.color = '#f87171';
+            publishLinksFeedback.textContent = 'Preencha todos os episódios com links válidos correspondentes à sua caixinha.';
+            publishConfirmBox.classList.add('hidden');
+            return;
+          }
+
+          const hasSubtitled = collectedSeasons.some((s) => s.episodes.some((ep) => ep.legendado));
+
+          publishLinksFeedback.textContent = '';
+          pendingPublishPayload = {
+            ...selectedTmdbItem,
+            sourceType: currentPublishCategory,
+            publishMode: 'seasons',
+            links: [],
+            seasons: collectedSeasons,
+            hasSubtitled,
+            isHdcam: Boolean(publishHdcamCheckbox && publishHdcamCheckbox.checked),
+            publishedBy: currentProfileUid || '',
+            updatedAt: Date.now()
+          };
+          if (!editingContentId) {
+            pendingPublishPayload.createdAt = Date.now();
+          }
+        }
+
+        publishConfirmText.textContent = editingContentId
+          ? 'Deseja salvar as alterações deste conteúdo?'
+          : 'Confirmar publicação no Cinex?';
+        publishConfirmBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-publish-confirm-no').addEventListener('click', () => {
+        publishConfirmBox.classList.add('hidden');
+        pendingPublishPayload = null;
+      });
+
+      document.getElementById('btn-publish-confirm-yes').addEventListener('click', async () => {
+        if (!pendingPublishPayload) return;
+
+        const yesBtn = document.getElementById('btn-publish-confirm-yes');
+        yesBtn.disabled = true;
+        yesBtn.textContent = editingContentId ? 'Salvando...' : 'Publicando...';
+
+        try {
+          if (pendingPublishPayload.tmdbId && pendingPublishPayload.type) {
+            const details = await fetchTmdbDetailsForItem(pendingPublishPayload.type, pendingPublishPayload.tmdbId);
+            if ((!pendingPublishPayload.genreIds || pendingPublishPayload.genreIds.length === 0) && details.genreIds.length > 0) {
+              pendingPublishPayload.genreIds = details.genreIds;
+              pendingPublishPayload.genres = details.genres;
+            }
+            if (!pendingPublishPayload.overview && details.overview) {
+              pendingPublishPayload.overview = details.overview;
+            }
+            if (!pendingPublishPayload.voteAverage && details.voteAverage) {
+              pendingPublishPayload.voteAverage = details.voteAverage;
+            }
+            if (!pendingPublishPayload.runtime && details.runtime) {
+              pendingPublishPayload.runtime = details.runtime;
+            }
+            if (!pendingPublishPayload.numberOfSeasons && details.numberOfSeasons) {
+              pendingPublishPayload.numberOfSeasons = details.numberOfSeasons;
+            }
+          }
+
+          if (editingContentId) {
+            const targetId = editingContentId;
+            await updateDoc(doc(db, 'catalogo', targetId), pendingPublishPayload);
+            publishConfirmBox.classList.add('hidden');
+            pendingPublishPayload = null;
+            editingContentId = null;
+            publishLinksFeedback.style.color = '#c084fc';
+            publishLinksFeedback.textContent = 'Conteúdo atualizado com sucesso!';
+
+            setTimeout(() => {
+              showAuthSubView('manage-contents');
+              renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+            }, 600);
+          } else {
+            await addDoc(collection(db, 'catalogo'), pendingPublishPayload);
+            publishConfirmBox.classList.add('hidden');
+            pendingPublishPayload = null;
+
+            publishLinksFeedback.style.color = '#c084fc';
+            publishLinksFeedback.textContent = 'Conteúdo publicado com sucesso! Busque outro título para continuar.';
+
+            setTimeout(() => {
+              tmdbSearchInput.value = '';
+              tmdbResultsList.innerHTML = '';
+              tmdbSearchStatus.classList.add('hidden');
+              publishLinksFeedback.textContent = '';
+              showAuthSubView('pub-search');
+              setTimeout(() => tmdbSearchInput.focus(), 60);
+            }, 650);
+          }
+        } catch (err) {
+          publishConfirmBox.classList.add('hidden');
+          publishLinksFeedback.style.color = '#f87171';
+          const code = err && err.code ? err.code : '';
+          publishLinksFeedback.textContent =
+            code === 'permission-denied'
+              ? 'Permissão negada no Firestore. Verifique as regras.'
+              : 'Erro ao salvar. Verifique sua conexão e tente novamente.';
+        } finally {
+          yesBtn.disabled = false;
+          yesBtn.textContent = 'Confirmar';
+        }
+      });
+
+      function showManageConfirm(questionText, onConfirm) {
+        manageActionConfirmText.textContent = questionText;
+        pendingManageCallback = onConfirm;
+        manageActionConfirmBox.classList.remove('hidden');
+      }
+
+      btnManageConfirmNo.addEventListener('click', () => {
+        manageActionConfirmBox.classList.add('hidden');
+        pendingManageCallback = null;
+      });
+
+      btnManageConfirmYes.addEventListener('click', async () => {
+        const cb = pendingManageCallback;
+        manageActionConfirmBox.classList.add('hidden');
+        pendingManageCallback = null;
+        if (typeof cb === 'function') {
+          await cb();
+        }
+      });
+
+      function buildManageContentCard(item) {
+        const displayTitle = item.title || item.titulo || item.name || item.original_title || 'Conteúdo';
+        const posterUrl = resolvePosterUrl(item);
+
+        const card = document.createElement('div');
+        card.className = 'manage-card';
+
+        const posterBox = document.createElement('div');
+        posterBox.className = 'manage-poster-box';
+
+        if (posterUrl) {
+          const img = document.createElement('img');
+          img.src = posterUrl;
+          img.alt = displayTitle;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          posterBox.appendChild(img);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'manage-card-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-manage-edit';
+        editBtn.textContent = 'Editar';
+        editBtn.addEventListener('click', () => {
+          showManageConfirm('Deseja editar?', () => {
+            currentPublishCategory = item.sourceType || 'Publicar Drive';
+            const editableItem = {
+              tmdbId: item.tmdbId || '',
+              type: item.type || 'movie',
+              title: displayTitle,
+              original_title: item.original_title || displayTitle,
+              overview: item.overview || '',
+              voteAverage: item.voteAverage || 0,
+              runtime: item.runtime || 0,
+              numberOfSeasons: item.numberOfSeasons || 0,
+              year: item.year || '',
+              poster: resolvePosterUrl(item),
+              backdrop: item.backdrop || resolvePosterUrl(item),
+              logo: item.logo || '',
+              genreIds: Array.isArray(item.genreIds) ? item.genreIds : [],
+              genres: Array.isArray(item.genres) ? item.genres : []
+            };
+            openPublishLinksView(editableItem, item);
+          });
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn-manage-delete';
+        deleteBtn.textContent = 'Excluir';
+        deleteBtn.addEventListener('click', () => {
+          showManageConfirm('Deseja excluir?', async () => {
+            try {
+              await deleteDoc(doc(db, 'catalogo', item.id));
+              manageContentsStatus.textContent = 'Conteúdo excluído com sucesso.';
+              manageContentsStatus.classList.remove('hidden');
+              setTimeout(() => {
+                if (catalogItems.length > 0) manageContentsStatus.classList.add('hidden');
+              }, 1600);
+            } catch {
+              manageContentsStatus.textContent = 'Erro ao excluir conteúdo. Verifique as permissões.';
+              manageContentsStatus.classList.remove('hidden');
+            }
+          });
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(posterBox);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function renderManageContentsGrid(filterQuery = '') {
+        if (!manageContentsGrid) return;
+        manageActionConfirmBox.classList.add('hidden');
+
+        if (catalogItems.length === 0) {
+          manageContentsGrid.innerHTML = '';
+          manageContentsStatus.textContent = 'Nenhum conteúdo publicado ainda.';
+          manageContentsStatus.classList.remove('hidden');
+          return;
+        }
+
+        const trimmed = filterQuery.trim();
+        const sorted = [...catalogItems]
+          .filter((item) => matchesQuickSearch(item, trimmed))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (sorted.length === 0) {
+          manageContentsGrid.innerHTML = '';
+          manageContentsStatus.textContent = 'Nenhum conteúdo encontrado para essa busca.';
+          manageContentsStatus.classList.remove('hidden');
+          return;
+        }
+
+        manageContentsStatus.classList.add('hidden');
+        renderProgressiveGrid(manageContentsGrid, sorted, buildManageContentCard);
+      }
+
+      document.getElementById('btn-open-manage').addEventListener('click', () => {
+        if (manageSearchInput) manageSearchInput.value = '';
+        showAuthSubView('manage-contents');
+        renderManageContentsGrid('');
+      });
+
+      document.getElementById('btn-manage-back').addEventListener('click', () => {
+        showAuthSubView('logged');
+      });
+
+      if (manageSearchInput) {
+        manageSearchInput.addEventListener('input', (e) => {
+          const val = e.target.value;
+          if (manageSearchDebounce) clearTimeout(manageSearchDebounce);
+          manageSearchDebounce = setTimeout(() => {
+            renderManageContentsGrid(val);
+          }, 95);
+        });
+      }
+
+      function resetChannelAdminForm() {
+        editingChannelId = null;
+        if (channelAdminName) channelAdminName.value = '';
+        if (channelAdminUrl) channelAdminUrl.value = '';
+        if (channelAdminRedirect) channelAdminRedirect.checked = false;
+        if (channelAdminFeedback) {
+          channelAdminFeedback.textContent = '';
+          channelAdminFeedback.style.color = '#f87171';
+        }
+        if (btnChannelAdminSave) btnChannelAdminSave.textContent = 'Adicionar canal';
+        if (btnChannelAdminCancelEdit) btnChannelAdminCancelEdit.classList.add('hidden');
+      }
+
+      function showChannelConfirm(questionText, onConfirm) {
+        channelConfirmText.textContent = questionText;
+        pendingChannelCallback = onConfirm;
+        channelConfirmBox.classList.remove('hidden');
+      }
+
+      if (btnChannelConfirmNo) {
+        btnChannelConfirmNo.addEventListener('click', () => {
+          channelConfirmBox.classList.add('hidden');
+          pendingChannelCallback = null;
+        });
+      }
+
+      if (btnChannelConfirmYes) {
+        btnChannelConfirmYes.addEventListener('click', async () => {
+          const cb = pendingChannelCallback;
+          channelConfirmBox.classList.add('hidden');
+          pendingChannelCallback = null;
+          if (typeof cb === 'function') {
+            await cb();
+          }
+        });
+      }
+
+      function renderChannelsAdminList() {
+        if (!channelsAdminList) return;
+        channelsAdminList.innerHTML = '';
+
+        if (liveChannelsItems.length === 0) {
+          channelsAdminStatus.textContent = 'Nenhum canal personalizado cadastrado no Firestore.';
+          channelsAdminStatus.classList.remove('hidden');
+          return;
+        }
+
+        channelsAdminStatus.classList.add('hidden');
+        const frag = document.createDocumentFragment();
+
+        liveChannelsItems.forEach((ch) => {
+          const card = document.createElement('div');
+          card.className = 'report-item-card';
+
+          const head = document.createElement('div');
+          head.className = 'report-item-head';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'report-item-title';
+          titleEl.textContent = ch.name;
+
+          head.appendChild(titleEl);
+          card.appendChild(head);
+
+          const actions = document.createElement('div');
+          actions.className = 'report-item-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-report-action btn-report-edit-content';
+          editBtn.textContent = 'Editar';
+          editBtn.addEventListener('click', () => {
+            editingChannelId = ch.id;
+            channelAdminName.value = ch.name || '';
+            channelAdminUrl.value = ch.url || '';
+            if (channelAdminRedirect) channelAdminRedirect.checked = Boolean(ch.isRedirect);
+            btnChannelAdminSave.textContent = 'Salvar canal';
+            btnChannelAdminCancelEdit.classList.remove('hidden');
+            channelAdminFeedback.textContent = '';
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-report-action btn-report-del-report';
+          delBtn.textContent = 'Excluir';
+          delBtn.addEventListener('click', () => {
+            showChannelConfirm(`Deseja excluir o canal "${ch.name}"?`, async () => {
+              try {
+                await deleteDoc(doc(db, 'canais', ch.id));
+                if (editingChannelId === ch.id) {
+                  resetChannelAdminForm();
+                }
+                channelAdminFeedback.style.color = '#c084fc';
+                channelAdminFeedback.textContent = 'Canal excluído com sucesso!';
+              } catch {
+                channelAdminFeedback.style.color = '#f87171';
+                channelAdminFeedback.textContent = 'Erro ao excluir canal.';
+              }
+            });
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          card.appendChild(actions);
+          frag.appendChild(card);
+        });
+
+        channelsAdminList.appendChild(frag);
+      }
+
+      document.getElementById('btn-open-channels-admin').addEventListener('click', () => {
+        resetChannelAdminForm();
+        showAuthSubView('manage-channels');
+        renderChannelsAdminList();
+      });
+
+      document.getElementById('btn-channels-admin-back').addEventListener('click', () => {
+        resetChannelAdminForm();
+        showAuthSubView('logged');
+      });
+
+      btnChannelAdminCancelEdit.addEventListener('click', () => {
+        resetChannelAdminForm();
+      });
+
+      channelAdminForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = channelAdminName.value.trim();
+        const urlVal = channelAdminUrl.value.trim();
+        const isRedirectVal = Boolean(channelAdminRedirect && channelAdminRedirect.checked);
+
+        if (!nameVal || !urlVal) {
+          channelAdminFeedback.style.color = '#f87171';
+          channelAdminFeedback.textContent = 'Preencha o nome e o link do canal.';
+          return;
+        }
+
+        try {
+          const parsed = new URL(urlVal);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error('Protocolo inválido');
+          }
+        } catch {
+          channelAdminFeedback.style.color = '#f87171';
+          channelAdminFeedback.textContent = 'Insira um link válido começando com http:// ou https://';
+          return;
+        }
+
+        const confirmQuestion = editingChannelId
+          ? `Deseja salvar as alterações no canal "${nameVal}"?`
+          : `Confirmar publicação do canal "${nameVal}"?`;
+
+        showChannelConfirm(confirmQuestion, async () => {
+          btnChannelAdminSave.disabled = true;
+          channelAdminFeedback.textContent = '';
+
+          try {
+            if (editingChannelId) {
+              await updateDoc(doc(db, 'canais', editingChannelId), {
+                name: nameVal,
+                url: urlVal,
+                isRedirect: isRedirectVal,
+                updatedAt: Date.now()
+              });
+              resetChannelAdminForm();
+              channelAdminFeedback.style.color = '#c084fc';
+              channelAdminFeedback.textContent = 'Canal atualizado com sucesso!';
+            } else {
+              await addDoc(collection(db, 'canais'), {
+                name: nameVal,
+                url: urlVal,
+                isRedirect: isRedirectVal,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+              });
+              resetChannelAdminForm();
+              channelAdminFeedback.style.color = '#c084fc';
+              channelAdminFeedback.textContent = 'Canal adicionado com sucesso!';
+            }
+          } catch {
+            channelAdminFeedback.style.color = '#f87171';
+            channelAdminFeedback.textContent = 'Não foi possível salvar o canal. Verifique as regras do Firestore.';
+          } finally {
+            btnChannelAdminSave.disabled = false;
+          }
+        });
+      });
+
+      function updateReportsBadge() {
+        if (!btnOpenReports) return;
+        btnOpenReports.textContent = reportedItems.length > 0
+          ? `Ver reportados (${reportedItems.length})`
+          : 'Ver reportados';
+      }
+
+      function showReportsConfirm(questionText, onConfirm) {
+        reportsConfirmText.textContent = questionText;
+        pendingReportCallback = onConfirm;
+        reportsConfirmBox.classList.remove('hidden');
+      }
+
+      btnReportsConfirmNo.addEventListener('click', () => {
+        reportsConfirmBox.classList.add('hidden');
+        pendingReportCallback = null;
+      });
+
+      btnReportsConfirmYes.addEventListener('click', async () => {
+        const cb = pendingReportCallback;
+        reportsConfirmBox.classList.add('hidden');
+        pendingReportCallback = null;
+        if (typeof cb === 'function') {
+          await cb();
+        }
+      });
+
+      function renderReportsList() {
+        if (!reportsListEl || !reportsStatusMsg) return;
+        reportsConfirmBox.classList.add('hidden');
+        reportsListEl.innerHTML = '';
+
+        if (reportedItems.length === 0) {
+          reportsStatusMsg.textContent = 'Nenhum report enviado até o momento.';
+          reportsStatusMsg.classList.remove('hidden');
+          return;
+        }
+
+        reportsStatusMsg.classList.add('hidden');
+        const sortedReports = [...reportedItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const frag = document.createDocumentFragment();
+
+        sortedReports.forEach((rep) => {
+          const card = document.createElement('div');
+          card.className = 'report-item-card';
+
+          const top = document.createElement('div');
+          top.className = 'report-item-top';
+
+          if (rep.contentPoster) {
+            const img = document.createElement('img');
+            img.className = 'report-item-poster';
+            img.src = rep.contentPoster;
+            img.alt = rep.contentTitle || 'Conteúdo';
+            img.loading = 'lazy';
+            top.appendChild(img);
+          }
+
+          const head = document.createElement('div');
+          head.className = 'report-item-head';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'report-item-title';
+          titleEl.textContent = rep.contentTitle || 'Conteúdo';
+
+          const reasonBadge = document.createElement('span');
+          reasonBadge.className = 'report-reason-badge';
+          reasonBadge.textContent = rep.reason || 'Erro reportado';
+
+          const senderEl = document.createElement('div');
+          senderEl.className = 'report-sender-meta';
+          const senderContact = rep.reporterEmail || (rep.reporterUid ? `UID: ${rep.reporterUid}` : '');
+          senderEl.textContent = senderContact
+            ? `Enviado por: ${rep.reporterName || 'Usuário'} (${senderContact})`
+            : `Enviado por: ${rep.reporterName || 'Usuário'}`;
+
+          head.appendChild(titleEl);
+          head.appendChild(reasonBadge);
+          head.appendChild(senderEl);
+          top.appendChild(head);
+          card.appendChild(top);
+
+          if (rep.details) {
+            const msgBox = document.createElement('div');
+            msgBox.className = 'report-msg-box';
+            msgBox.textContent = rep.details;
+            card.appendChild(msgBox);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'report-item-actions';
+
+          const editContentBtn = document.createElement('button');
+          editContentBtn.type = 'button';
+          editContentBtn.className = 'btn-report-action btn-report-edit-content';
+          editContentBtn.textContent = 'Editar conteúdo';
+          editContentBtn.addEventListener('click', () => {
+            const targetItem = catalogItems.find((c) => c.id === rep.contentId);
+            if (!targetItem) {
+              reportsStatusMsg.textContent = 'Este conteúdo já foi excluído do catálogo.';
+              reportsStatusMsg.classList.remove('hidden');
+              return;
+            }
+            currentPublishCategory = targetItem.sourceType || 'Publicar Drive';
+            const editableItem = {
+              tmdbId: targetItem.tmdbId || '',
+              type: targetItem.type || 'movie',
+              title: targetItem.title || targetItem.original_title || 'Conteúdo',
+              original_title: targetItem.original_title || targetItem.title || '',
+              overview: targetItem.overview || '',
+              voteAverage: targetItem.voteAverage || 0,
+              runtime: targetItem.runtime || 0,
+              numberOfSeasons: targetItem.numberOfSeasons || 0,
+              year: targetItem.year || '',
+              poster: resolvePosterUrl(targetItem),
+              backdrop: targetItem.backdrop || resolvePosterUrl(targetItem),
+              logo: targetItem.logo || '',
+              genreIds: Array.isArray(targetItem.genreIds) ? targetItem.genreIds : [],
+              genres: Array.isArray(targetItem.genres) ? targetItem.genres : []
+            };
+            openPublishLinksView(editableItem, targetItem);
+          });
+
+          const delContentBtn = document.createElement('button');
+          delContentBtn.type = 'button';
+          delContentBtn.className = 'btn-report-action btn-report-del-content';
+          delContentBtn.textContent = 'Excluir conteúdo';
+          delContentBtn.addEventListener('click', () => {
+            showReportsConfirm('Deseja excluir este conteúdo do catálogo?', async () => {
+              try {
+                if (rep.contentId) {
+                  await deleteDoc(doc(db, 'catalogo', rep.contentId));
+                }
+                reportsStatusMsg.textContent = 'Conteúdo excluído com sucesso.';
+                reportsStatusMsg.classList.remove('hidden');
+              } catch {
+                reportsStatusMsg.textContent = 'Erro ao excluir conteúdo.';
+                reportsStatusMsg.classList.remove('hidden');
+              }
+            });
+          });
+
+          const delReportBtn = document.createElement('button');
+          delReportBtn.type = 'button';
+          delReportBtn.className = 'btn-report-action btn-report-del-report';
+          delReportBtn.textContent = 'Excluir report';
+          delReportBtn.addEventListener('click', () => {
+            showReportsConfirm('Deseja excluir este report?', async () => {
+              try {
+                await deleteDoc(doc(db, 'reports', rep.id));
+              } catch {
+                reportsStatusMsg.textContent = 'Erro ao excluir report.';
+                reportsStatusMsg.classList.remove('hidden');
+              }
+            });
+          });
+
+          actions.appendChild(editContentBtn);
+          actions.appendChild(delContentBtn);
+          actions.appendChild(delReportBtn);
+          card.appendChild(actions);
+          frag.appendChild(card);
+        });
+
+        reportsListEl.appendChild(frag);
+      }
+
+      btnOpenReports.addEventListener('click', () => {
+        showAuthSubView('reports');
+        if (auth.currentUser && auth.currentUser.uid === ADMIN_UID && !reportsUnsubscribe) {
+          startReportsListener();
+        }
+        renderReportsList();
+      });
+
+      document.getElementById('btn-reports-back').addEventListener('click', () => {
+        showAuthSubView('logged');
+      });
+
+      function stopReportsListener() {
+        if (reportsUnsubscribe) {
+          reportsUnsubscribe();
+          reportsUnsubscribe = null;
+        }
+        reportedItems = [];
+        updateReportsBadge();
+      }
+
+      function startReportsListener() {
+        if (reportsUnsubscribe) return;
+        reportsUnsubscribe = onSnapshot(
+          collection(db, 'reports'),
+          { includeMetadataChanges: true },
+          (snapshot) => {
+            const remoteReports = [];
+            snapshot.forEach((docSnap) => {
+              remoteReports.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            reportedItems = remoteReports;
+            updateReportsBadge();
+            if (currentAuthMode === 'reports') {
+              renderReportsList();
+            }
+          },
+          () => {
+            if (reportsUnsubscribe) {
+              reportsUnsubscribe();
+              reportsUnsubscribe = null;
+            }
+          }
+        );
+      }
+
+      onSnapshot(
+        collection(db, 'catalogo'),
+        { includeMetadataChanges: true },
+        (snapshot) => {
+          const remoteItems = [];
+          snapshot.forEach((docSnap) => {
+            remoteItems.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          catalogItems = remoteItems;
+          if (currentAuthMode === 'manage-contents') {
+            renderManageContentsGrid(manageSearchInput ? manageSearchInput.value : '');
+          }
+        },
+        () => {}
+      );
+
+      onSnapshot(
+        collection(db, 'canais'),
+        { includeMetadataChanges: true },
+        (snapshot) => {
+          const remoteChannels = [];
+          snapshot.forEach((docSnap) => {
+            remoteChannels.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          remoteChannels.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          liveChannelsItems = remoteChannels;
+          if (currentAuthMode === 'manage-channels') {
+            renderChannelsAdminList();
+          }
+        },
+        () => {}
+      );
+
+      window.addEventListener('popstate', (event) => {
+        isRestoringHistory = true;
+        try {
+          const state = event.state;
+          if (state && state.authMode) {
+            showAuthSubView(state.authMode, true);
+          }
+        } finally {
+          isRestoringHistory = false;
+        }
+      });
+
+      pushHistoryState(true);
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          if (user.uid === ADMIN_UID) {
+            startReportsListener();
+            if (currentAuthMode === 'login') {
+              renderAdminLogged(user, true);
+            } else {
+              currentProfileUid = user.uid;
+              profileDisplayName.textContent = user.displayName || 'Administrador';
+              profileUidBtn.textContent = `UID: ${user.uid}`;
+            }
+          } else {
+            stopReportsListener();
+            await signOut(auth).catch(() => {});
+            showAuthSubView('login', true);
+            loginError.textContent = 'Acesso restrito apenas à conta administradora.';
+          }
+        } else {
+          stopReportsListener();
+          showAuthSubView('login', true);
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
